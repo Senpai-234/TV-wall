@@ -1,0 +1,30 @@
+# TVWall
+
+Animierte Hintergründe (Video-Loops) und Bilder im Vollbild für Fire TV und Android TV.
+Projektbeschreibung und Planung: [CLAUDE.md](CLAUDE.md).
+
+## Stand
+
+Grundgerüst: Startseite mit Fernbedienungs-Navigation und ein Vollbild-Player, der einen
+mitgelieferten Beispiel-Loop (10 s, 720p, H.264, stumm) nahtlos wiederholt.
+Medienbibliothek und Upload-Portal folgen.
+
+## Bauen
+
+Voraussetzung: JDK 17 und Android SDK (Platform 36), z. B. über Android Studio.
+
+```sh
+./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease   # unsigniert; signiert wird in der CI
+```
+
+## Testen
+
+1. APK auf den Fire TV Cube oder Sony-TV bringen (Downloader-App oder Android Studio).
+2. App „TVWall“ im Home-Menü öffnen: Sie erscheint mit Banner in der App-Leiste.
+3. Der Fokus liegt auf „Beispiel-Loop abspielen“. Mit Pfeiltasten zu „Info“ wechseln und zurück:
+   Das fokussierte Element ist hervorgehoben.
+4. OK drücken: Das Video läuft im Vollbild ohne Ton und springt am Ende ohne Ruckler an den Anfang.
+5. Zurück-Taste beendet die Wiedergabe und führt zur Startseite.
+
+Der Paketname `de.senpai234.tvwall` ist ein Platzhalter und wird vor dem ersten Release festgelegt.

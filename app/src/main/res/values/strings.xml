@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TVWall</string>
+    <string name="home_subtitle">Animierte Hintergründe für deinen Fernseher</string>
+    <string name="home_play_sample">Beispiel-Loop abspielen</string>
+    <string name="home_about">Info</string>
+    <string name="home_about_text">Version %1$s · Medienbibliothek und Upload folgen in den nächsten Schritten.</string>
+    <string name="home_hint">Mit den Pfeiltasten wählen, mit OK starten. Zurück beendet die Wiedergabe.</string>
+    <string name="player_error">Das Video lässt sich nicht abspielen (%1$s).</string>
+</resources>
