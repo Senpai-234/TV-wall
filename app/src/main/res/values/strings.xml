@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TVWall</string>
-    <string name="home_subtitle">Animierte Hintergründe für deinen Fernseher</string>
-    <string name="home_play_sample">Beispiel-Loop abspielen</string>
-    <string name="home_about">Info</string>
-    <string name="home_about_text">Version %1$s · Medienbibliothek und Upload folgen in den nächsten Schritten.</string>
-    <string name="home_hint">Mit den Pfeiltasten wählen, mit OK starten. Zurück beendet die Wiedergabe.</string>
-    <string name="player_error">Das Video lässt sich nicht abspielen (%1$s).</string>
+    <string name="home_subtitle">Animierte Hintergründe für deinen Fernseher · Version %1$s</string>
+    <string name="home_play_all">Alle abspielen</string>
+    <string name="home_play_shuffle">Zufällig abspielen</string>
+    <string name="home_play_sample">Beispiel-Loop</string>
+    <string name="home_library_title">Deine Medien (%1$d)</string>
+    <string name="home_library_empty">Noch keine Medien. Lade Videos oder Bilder über die Adresse rechts hoch, am Handy einfach den QR-Code scannen.</string>
+    <string name="home_type_video">Video</string>
+    <string name="home_type_image">Bild</string>
+
+    <string name="portal_title">Dateien hochladen</string>
+    <string name="portal_hint">Öffne am Handy oder PC im Browser:</string>
+    <string name="portal_qr">QR-Code mit der Adresse des Upload-Portals</string>
+    <string name="portal_same_network">Handy oder PC müssen im selben WLAN sein wie der Fernseher. Das Portal ist erreichbar, solange TVWall geöffnet ist.</string>
+    <string name="portal_no_network">Kein Netzwerk. Verbinde den Fernseher mit dem WLAN, dann erscheint hier die Adresse.</string>
+    <string name="portal_failed">Das Upload-Portal konnte nicht starten. Schließe TVWall und öffne es erneut.</string>
+    <string name="portal_starting">Upload-Portal startet …</string>
+
+    <string name="player_sample">Beispiel-Loop</string>
+    <string name="player_nothing">Die Datei wurde nicht gefunden.</string>
+    <string name="player_error">„%1$s“ lässt sich nicht anzeigen.</string>
+    <string name="player_error_detail">„%1$s“ lässt sich nicht abspielen (%2$s).</string>
 </resources>
