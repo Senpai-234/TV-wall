@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVWall – Upload</title>
+<style>
+  :root { color-scheme: dark; --bg:#111418; --card:#1c2128; --line:#2d333b; --text:#e6edf3; --muted:#9aa4af; --accent:#4c9aff; --bad:#ff6b6b; --ok:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+  .muted { color: var(--muted); }
+  #drop { margin-top: 18px; border: 2px dashed var(--line); border-radius: 14px; padding: 28px 16px; text-align: center; background: var(--card); }
+  #drop.over { border-color: var(--accent); }
+  button, .btn { font: inherit; color: var(--text); background: #2b3340; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 12px 20px; }
+  button:disabled { opacity: .4; cursor: default; }
+  .up { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; }
+  .up .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  progress { width: 140px; height: 10px; }
+  .err { color: var(--bad); } .ok { color: var(--ok); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li.item { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 8px; flex-wrap: wrap; }
+  .thumb { width: 112px; height: 63px; border-radius: 6px; background: #000 center/cover no-repeat; flex: none; display:flex; align-items:center; justify-content:center; font-size:.8rem; color:var(--muted); }
+  .info { flex: 1; min-width: 160px; }
+  .info input { width: 100%; font: inherit; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .actions { display: flex; gap: 6px; }
+  .actions button { padding: 6px 10px; }
+  #msg { min-height: 1.5em; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TVWall</h1>
+  <div class="muted">Videos und Bilder auf den Fernseher laden. Unterstützt: MP4, M4V, MOV, MKV, WEBM, JPG, PNG, WEBP.</div>
+
+  <div id="drop">
+    <p>Dateien hierher ziehen oder</p>
+    <label class="btn primary" for="pick">Dateien auswählen</label>
+    <input id="pick" type="file" multiple accept="video/*,image/*,.mkv,.webm,.mov" hidden>
+    <p class="muted" id="free"></p>
+  </div>
+  <div id="uploads"></div>
+  <div id="msg"></div>
+
+  <h2>Auf dem Fernseher <span class="muted" id="count"></span></h2>
+  <ul id="list"></ul>
+  <p class="muted" id="empty" hidden>Noch keine Medien.</p>
+</main>
+<script>
+"use strict";
+// Every changing request carries this header; the TV rejects requests without it.
+const H = { "X-TVWall": "1" };
+const $ = (id) => document.getElementById(id);
+let files = [];
+
+function size(b) {
+  if (b >= 1e9) return (b / 1e9).toFixed(1).replace(".", ",") + " GB";
+  if (b >= 1e6) return (b / 1e6).toFixed(1).replace(".", ",") + " MB";
+  return Math.max(1, Math.round(b / 1e3)) + " KB";
+}
+function say(text, cls) { const m = $("msg"); m.textContent = text; m.className = cls || ""; }
+
+async function api(method, path, body) {
+  let r;
+  try { r = await fetch(path, { method, headers: H, body }); }
+  catch (e) { throw new Error("Fernseher nicht erreichbar. Ist TVWall geöffnet und im selben WLAN?"); }
+  const text = await r.text();
+  if (!r.ok) throw new Error(text || ("Fehler " + r.status));
+  return text ? JSON.parse(text) : {};
+}
+
+async function load() {
+  try {
+    const data = await api("GET", "/api/files");
+    files = data.files;
+    $("free").textContent = "Freier Speicher auf dem Fernseher: " + size(data.free);
+    render();
+  } catch (e) { say(e.message, "err"); }
+}
+
+function render() {
+  const list = $("list");
+  list.innerHTML = "";
+  $("count").textContent = files.length ? "(" + files.length + ")" : "";
+  $("empty").hidden = files.length > 0;
+  files.forEach((f, i) => {
+    const li = document.createElement("li");
+    li.className = "item";
+    const th = document.createElement("div");
+    th.className = "thumb";
+    th.textContent = f.type === "video" ? "Video" : "Bild";
+    const img = new Image();
+    img.onload = () => { th.style.backgroundImage = "url('" + img.src + "')"; th.textContent = ""; };
+    img.src = "/api/thumb?name=" + encodeURIComponent(f.name) + "&s=" + f.size;
+    const info = document.createElement("div");
+    info.className = "info";
+    const input = document.createElement("input");
+    input.value = f.name;
+    input.title = "Name ändern und Enter drücken";
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
+    input.addEventListener("change", () => rename(f.name, input.value));
+    const meta = document.createElement("div");
+    meta.className = "muted";
+    meta.textContent = (f.type === "video" ? "Video" : "Bild") + " · " + size(f.size);
+    info.append(input, meta);
+    const act = document.createElement("div");
+    act.className = "actions";
+    act.append(
+      button("▲", "Nach oben", i === 0, () => move(i, -1)),
+      button("▼", "Nach unten", i === files.length - 1, () => move(i, 1)),
+      button("Löschen", "Datei löschen", false, () => remove(f.name)),
+    );
+    li.append(th, info, act);
+    list.append(li);
+  });
+}
+
+function button(label, title, disabled, onClick) {
+  const b = document.createElement("button");
+  b.textContent = label; b.title = title; b.disabled = disabled; b.onclick = onClick;
+  return b;
+}
+
+async function rename(from, to) {
+  if (!to.trim() || to === from) { render(); return; }
+  try {
+    const r = await api("POST", "/api/rename?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to));
+    say("Umbenannt in „" + r.name + "“.", "ok");
+  } catch (e) { say(e.message, "err"); }
+  load();
+}
+
+async function remove(name) {
+  if (!confirm("„" + name + "“ wirklich vom Fernseher löschen?")) return;
+  try { await api("POST", "/api/delete?name=" + encodeURIComponent(name)); say("Gelöscht.", "ok"); }
+  catch (e) { say(e.message, "err"); }
+  load();
+}
+
+async function move(i, d) {
+  const names = files.map((f) => f.name);
+  [names[i], names[i + d]] = [names[i + d], names[i]];
+  try { await api("POST", "/api/order", names.join("\n")); }
+  catch (e) { say(e.message, "err"); }
+  load();
+}
+
+// Uploads run one after another: easier on the TV's Wi-Fi and storage.
+const queue = [];
+let busy = false;
+
+function enqueue(list) {
+  for (const file of list) {
+    const row = document.createElement("div");
+    row.className = "up";
+    const name = document.createElement("span");
+    name.className = "name"; name.textContent = file.name;
+    const bar = document.createElement("progress");
+    bar.max = 100; bar.value = 0;
+    const state = document.createElement("span");
+    state.className = "muted"; state.textContent = "wartet";
+    row.append(name, bar, state);
+    $("uploads").append(row);
+    queue.push({ file, bar, state });
+  }
+  if (!busy) next();
+}
+
+function next() {
+  const job = queue.shift();
+  if (!job) { busy = false; load(); return; }
+  busy = true;
+  const xhr = new XMLHttpRequest();
+  xhr.open("PUT", "/api/upload?name=" + encodeURIComponent(job.file.name));
+  xhr.setRequestHeader("X-TVWall", "1");
+  xhr.setRequestHeader("Content-Type", "application/octet-stream");
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    job.bar.value = Math.round(e.loaded / e.total * 100);
+    job.state.textContent = job.bar.value + " % von " + size(e.total);
+  };
+  xhr.onload = () => {
+    if (xhr.status === 200) { job.bar.value = 100; job.state.textContent = "fertig"; job.state.className = "ok"; }
+    else { job.state.textContent = xhr.responseText || ("Fehler " + xhr.status); job.state.className = "err"; }
+    load();
+    next();
+  };
+  xhr.onerror = () => {
+    job.state.textContent = "Verbindung abgebrochen. Ist TVWall noch geöffnet?";
+    job.state.className = "err";
+    next();
+  };
+  job.state.textContent = "lädt hoch …";
+  xhr.send(job.file);
+}
+
+$("pick").addEventListener("change", (e) => { enqueue(e.target.files); e.target.value = ""; });
+const drop = $("drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => enqueue(e.dataTransfer.files));
+// Let a dropped file anywhere on the page upload instead of opening it in the browser.
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => { if (e.target !== drop && !drop.contains(e.target)) { e.preventDefault(); enqueue(e.dataTransfer.files); } });
+
+load();
+</script>
+</body>
+</html>

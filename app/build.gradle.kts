@@ -53,4 +53,10 @@ dependencies {
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+
+    // Images (slideshow, thumbnails on the TV).
+    implementation(libs.coil.compose)
+    // LAN upload portal: tiny embedded HTTP server and the QR code for its address.
+    implementation(libs.nanohttpd)
+    implementation(libs.zxing.core)
 }
