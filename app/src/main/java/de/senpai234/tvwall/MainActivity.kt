@@ -1,5 +1,6 @@
 package de.senpai234.tvwall
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,7 +45,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import androidx.tv.material3.darkColorScheme
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,7 +58,8 @@ class MainActivity : ComponentActivity() {
         val app = application as TvWallApp
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            val settings by app.settings.values.collectAsState()
+            TvWallTheme(dark = settings.darkMode) {
                 val items by app.library.items.collectAsState()
                 val portal by app.portal.collectAsState()
                 HomeScreen(
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
                     onPlayAll = { shuffle -> startActivity(PlayerActivity.playAll(this, shuffle)) },
                     onPlayOne = { startActivity(PlayerActivity.playOne(this, it.name)) },
                     onPlaySample = { startActivity(PlayerActivity.playSample(this)) },
+                    onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
                 )
             }
         }
@@ -84,6 +86,7 @@ private fun HomeScreen(
     onPlayAll: (shuffle: Boolean) -> Unit,
     onPlayOne: (MediaFile) -> Unit,
     onPlaySample: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
     val hasItems = items.isNotEmpty()
@@ -117,6 +120,9 @@ private fun HomeScreen(
                         Button(onClick = onPlaySample, modifier = Modifier.focusRequester(firstFocus)) {
                             Text(stringResource(R.string.home_play_sample))
                         }
+                    }
+                    OutlinedButton(onClick = onSettings) {
+                        Text(stringResource(R.string.home_settings))
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -159,7 +165,8 @@ private fun MediaCard(item: MediaFile, thumbnail: (String) -> File?, onClick: ()
     }
     Card(onClick = onClick) {
         Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.DarkGray),
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
             if (thumb != null) {

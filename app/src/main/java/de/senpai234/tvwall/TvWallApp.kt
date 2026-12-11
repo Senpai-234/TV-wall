@@ -29,6 +29,8 @@ class TvWallApp : Application() {
 
     lateinit var library: MediaLibrary
         private set
+    lateinit var settings: SettingsStore
+        private set
 
     private val _portal = MutableStateFlow<PortalState>(PortalState.Starting)
     val portal: StateFlow<PortalState> = _portal.asStateFlow()
@@ -40,6 +42,7 @@ class TvWallApp : Application() {
     override fun onCreate() {
         super.onCreate()
         library = MediaLibrary(this)
+        settings = SettingsStore(this)
         watchNetwork()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
