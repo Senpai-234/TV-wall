@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_subtitle">Animated backgrounds for your TV</string>
+    <string name="home_play_sample">Play sample loop</string>
+    <string name="home_about">About</string>
+    <string name="home_about_text">Version %1$s · Media library and upload come in the next steps.</string>
+    <string name="home_hint">Use the arrow keys to choose, OK to start. Back stops playback.</string>
+    <string name="player_error">This video cannot be played (%1$s).</string>
+</resources>
