@@ -22,4 +22,36 @@
     <string name="player_nothing">Die Datei wurde nicht gefunden.</string>
     <string name="player_error">„%1$s“ lässt sich nicht anzeigen.</string>
     <string name="player_error_detail">„%1$s“ lässt sich nicht abspielen (%2$s).</string>
+    <string name="home_settings">Einstellungen</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_hint">Mit ▲ ▼ auswählen, mit ◀ ▶ oder OK ändern. Zurück speichert automatisch.</string>
+    <string name="settings_on">An</string>
+    <string name="settings_off">Aus</string>
+    <string name="settings_theme">Darstellung</string>
+    <string name="settings_theme_desc">Helles oder dunkles Menü. Die Wiedergabe bleibt immer schwarz.</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_image_duration">Anzeigedauer pro Bild</string>
+    <string name="settings_image_duration_desc">So lange bleibt ein Bild in der Diashow stehen.</string>
+    <string name="settings_loop">Videos in Schleife</string>
+    <string name="settings_loop_desc">Aus: Jedes Video läuft einmal, dann kommt das nächste.</string>
+    <string name="settings_min_video">Mindestdauer pro Video</string>
+    <string name="settings_min_video_desc">Kurze Loops wiederholen sich so lange, bevor die Playlist weitergeht.</string>
+    <string name="settings_volume">Lautstärke</string>
+    <string name="settings_volume_desc">Ton der Videos. Standard ist stumm.</string>
+    <string name="settings_volume_muted">Stumm</string>
+    <string name="settings_dim">Abdunklung</string>
+    <string name="settings_dim_desc">Macht die Wiedergabe dunkler, z. B. für abends.</string>
+    <string name="settings_warmth">Wärmefilter</string>
+    <string name="settings_warmth_desc">Färbt das Bild wärmer und mindert blaues Licht.</string>
+
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d Sekunde</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
 </resources>

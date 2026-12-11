@@ -42,9 +42,10 @@ import java.io.File
  * Fullscreen player for the sample, a single file or the whole library as a playlist.
  *
  * - Videos loop gaplessly (REPEAT_MODE_ONE). In a playlist a video repeats until at least
- *   [MIN_VIDEO_MS] have passed and then moves on at the end of a pass, so short loops do not
- *   flicker by, and long videos play once.
- * - Images are shown for [IMAGE_MS] and cross-faded.
+ *   the configured minimum time has passed and then moves on at the end of a pass, so short
+ *   loops do not flicker by, and long videos play once. With loop off every video plays once.
+ * - Images are shown for the configured time and cross-faded.
+ * - Volume, dimming and warm filter come from [Settings].
  * - Back closes the player, D-pad right skips to the next item.
  * - Files that cannot be played are skipped with a message; if nothing works the player closes.
  */
@@ -59,6 +60,7 @@ class PlayerActivity : ComponentActivity() {
     private var sample = false
     private var itemStartedAt = 0L
     private var failuresInARow = 0
+    private lateinit var settings: Settings
 
     /** The image currently shown, or null while a video plays. Drives the Compose layer. */
     private var currentImage by mutableStateOf<File?>(null)
@@ -72,7 +74,9 @@ class PlayerActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        val library = (application as TvWallApp).library
+        val app = application as TvWallApp
+        val library = app.library
+        settings = app.settings.values.value
         when (intent.getStringExtra(EXTRA_MODE)) {
             MODE_ONE -> playlist = listOfNotNull(intent.getStringExtra(EXTRA_NAME)?.let { library.find(it)?.file })
             MODE_ALL -> {
@@ -109,11 +113,18 @@ class PlayerActivity : ComponentActivity() {
                         )
                     }
                 }
+                // Filters lie above everything: warm tint first, then darkening.
+                if (settings.warmthPercent > 0) {
+                    Box(Modifier.fillMaxSize().background(WARM.copy(alpha = settings.warmthPercent / 100f * MAX_WARM_ALPHA)))
+                }
+                if (settings.dimPercent > 0) {
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.dimPercent / 100f)))
+                }
             }
             // Slideshow timer: restarts whenever the shown image changes.
             LaunchedEffect(currentImage) {
                 if (currentImage != null && playlist.size > 1) {
-                    delay(IMAGE_MS)
+                    delay(settings.imageSeconds * 1000L)
                     next()
                 }
             }
@@ -126,8 +137,8 @@ class PlayerActivity : ComponentActivity() {
         super.onStart()
         if (isFinishing) return
         val exo = ExoPlayer.Builder(this).build().apply {
-            repeatMode = Player.REPEAT_MODE_ONE
-            volume = 0f // default: muted
+            repeatMode = if (settings.loopVideos) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            volume = settings.volumePercent / 100f
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     onItemFailed(playlist.getOrNull(index)?.name, error.errorCodeName)
@@ -141,7 +152,15 @@ class PlayerActivity : ComponentActivity() {
                     // Fired when the loop wraps around: the right moment for a seamless switch.
                     if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
                         failuresInARow = 0
-                        if (playlist.size > 1 && SystemClock.elapsedRealtime() - itemStartedAt >= MIN_VIDEO_MS) next()
+                        if (playlist.size > 1 && SystemClock.elapsedRealtime() - itemStartedAt >= settings.minVideoSeconds * 1000L) next()
+                    }
+                }
+
+                override fun onPlaybackStateChanged(state: Int) {
+                    // Only reached with loop off: next item, or back to the menu for a single video.
+                    if (state == Player.STATE_ENDED) {
+                        failuresInARow = 0
+                        if (playlist.size > 1) next() else finish()
                     }
                 }
 
@@ -218,10 +237,10 @@ class PlayerActivity : ComponentActivity() {
         private const val MODE_ONE = "one"
         private const val MODE_ALL = "all"
 
-        // Fixed for now; these become settings in a later step.
-        private const val MIN_VIDEO_MS = 60_000L
-        private const val IMAGE_MS = 10_000L
         private const val FADE_MS = 1_000
+        private val WARM = Color(0xFFFF8A1E)
+        /** Warm filter at 100 %: strong enough to cut blue light, video stays recognisable. */
+        private const val MAX_WARM_ALPHA = 0.35f
 
         fun playSample(context: Context) = Intent(context, PlayerActivity::class.java)
 
