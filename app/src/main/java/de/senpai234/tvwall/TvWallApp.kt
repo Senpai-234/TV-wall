@@ -95,10 +95,15 @@ class TvWallApp : Application(), SingletonImageLoader.Factory {
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { http })) }
             .build()
 
-    /** What the screensaver (and its test) shows: the chosen playlist, else all media. */
-    fun screensaverFiles(): List<File> {
+    /**
+     * What the screensaver (and its test) shows: the chosen playlist, else all media.
+     * In the evening (schedule on) the evening playlist is used, if it has any files.
+     */
+    fun screensaverFiles(phase: Schedule.Phase = Schedule.phase(settings.values.value)): List<File> {
         val s = settings.values.value
-        val chosen = if (s.dreamPlaylist == Settings.DREAM_PICKED) s.dreamFiles.mapNotNull { library.find(it)?.file }
+        val evening = if (phase == Schedule.Phase.EVENING) playlists.files(s.eveningPlaylist) else emptyList()
+        val chosen = if (evening.isNotEmpty()) evening
+        else if (s.dreamPlaylist == Settings.DREAM_PICKED) s.dreamFiles.mapNotNull { library.find(it)?.file }
         else playlists.files(s.dreamPlaylist)
         val files = chosen.ifEmpty { playlists.files(PlaylistStore.ALL) }
         return if (s.dreamShuffle) files.shuffled() else files

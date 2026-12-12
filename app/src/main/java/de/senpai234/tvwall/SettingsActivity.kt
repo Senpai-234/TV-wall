@@ -45,18 +45,20 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val store = (application as TvWallApp).settings
+        val app = application as TvWallApp
+        val store = app.settings
         setContent {
             val s by store.values.collectAsState()
+            val lists by app.playlists.lists.collectAsState()
             TvWallTheme(dark = s.darkMode) {
-                SettingsScreen(s, store::update)
+                SettingsScreen(s, lists, store::update)
             }
         }
     }
 }
 
 @Composable
-private fun SettingsScreen(s: Settings, update: ((Settings) -> Settings) -> Unit) {
+private fun SettingsScreen(s: Settings, lists: List<Playlist>, update: ((Settings) -> Settings) -> Unit) {
     val res = LocalContext.current.resources
     val first = remember { FocusRequester() }
     fun duration(sec: Int) =
@@ -68,6 +70,10 @@ private fun SettingsScreen(s: Settings, update: ((Settings) -> Settings) -> Unit
         else -> duration(ms / 1000)
     }
     fun percent(p: Int) = "$p %"
+    fun extraDim(p: Int) = if (p == 0) res.getString(R.string.settings_off) else percent(p)
+    val playlistIds = listOf(PlaylistStore.ALL) + lists.map { it.id }
+    fun playlistName(id: String) =
+        lists.firstOrNull { it.id == id }?.name ?: res.getString(R.string.settings_all_media)
 
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 58.dp, vertical = 32.dp)) {
@@ -173,6 +179,56 @@ private fun SettingsScreen(s: Settings, update: ((Settings) -> Settings) -> Unit
                         ) { v -> update { it.copy(warmthPercent = v) } }
                     }
                 }
+                group(
+                    title = R.string.settings_evening,
+                    description = R.string.settings_evening_desc,
+                    on = s.evening,
+                    toggle = { update { it.copy(evening = !it.evening) } },
+                ) {
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_from), s.evening,
+                            Settings.TIMES, s.eveningFrom, Schedule::label,
+                        ) { v -> update { it.copy(eveningFrom = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_to), s.evening,
+                            Settings.TIMES, s.eveningTo, Schedule::label,
+                        ) { v -> update { it.copy(eveningTo = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_evening_playlist), s.evening,
+                            playlistIds, s.eveningPlaylist, ::playlistName,
+                        ) { v -> update { it.copy(eveningPlaylist = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_evening_dim), s.evening,
+                            Settings.EVENING_DIM_PERCENT, s.eveningDimPercent, ::extraDim,
+                        ) { v -> update { it.copy(eveningDimPercent = v) } }
+                    }
+                }
+                group(
+                    title = R.string.settings_night,
+                    description = R.string.settings_night_desc,
+                    on = s.night,
+                    toggle = { update { it.copy(night = !it.night) } },
+                ) {
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_from), s.night,
+                            Settings.TIMES, s.nightFrom, Schedule::label,
+                        ) { v -> update { it.copy(nightFrom = v) } }
+                    }
+                    item {
+                        StepRow(
+                            stringResource(R.string.settings_to), s.night,
+                            Settings.TIMES, s.nightTo, Schedule::label,
+                        ) { v -> update { it.copy(nightTo = v) } }
+                    }
+                }
             }
         }
     }
@@ -206,13 +262,13 @@ internal fun LazyListScope.group(
 
 /** A value of a group: Left/Right step without wrapping, OK cycles around. */
 @Composable
-internal fun StepRow(
+internal fun <T> StepRow(
     title: String,
     enabled: Boolean,
-    options: List<Int>,
-    current: Int,
-    label: (Int) -> String,
-    onChange: (Int) -> Unit,
+    options: List<T>,
+    current: T,
+    label: (T) -> String,
+    onChange: (T) -> Unit,
 ) {
     // A stored value that is not in the list (e.g. after an update) counts as the first one.
     val i = options.indexOf(current).coerceAtLeast(0)

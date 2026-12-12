@@ -31,6 +31,18 @@ data class Settings(
     val dreamPlaylist: String = PlaylistStore.ALL,
     /** The files chosen one by one for the screensaver (used with [DREAM_PICKED]). */
     val dreamFiles: List<String> = emptyList(),
+    /** Evening schedule: another screensaver playlist and optional extra dimming. */
+    val evening: Boolean = false,
+    val eveningFrom: Int = 18 * 60,
+    val eveningTo: Int = 23 * 60,
+    /** [PlaylistStore.ALL] or a playlist id. */
+    val eveningPlaylist: String = PlaylistStore.ALL,
+    /** 0 = no extra dimming in the evening. */
+    val eveningDimPercent: Int = 0,
+    /** Night rest: the screensaver does not play and a running player closes. */
+    val night: Boolean = false,
+    val nightFrom: Int = 23 * 60,
+    val nightTo: Int = 6 * 60,
 ) {
     companion object {
         /** [dreamPlaylist] value: the screensaver shows [dreamFiles]. */
@@ -43,6 +55,9 @@ data class Settings(
         val VOLUME_PERCENT = (10..100 step 10).toList()
         val DIM_PERCENT = (10..80 step 10).toList()
         val WARMTH_PERCENT = (10..100 step 10).toList()
+        /** Times of day in half-hour steps, as minutes since midnight. */
+        val TIMES = (0 until 24 * 60 step 30).toList()
+        val EVENING_DIM_PERCENT = (0..80 step 10).toList()
     }
 }
 
@@ -72,6 +87,14 @@ class SettingsStore(context: Context) {
             .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
             .putString(DREAM_PLAYLIST, s.dreamPlaylist)
             .putString(DREAM_FILES, s.dreamFiles.joinToString("\n"))
+            .putBoolean(EVENING, s.evening)
+            .putInt(EVENING_FROM, s.eveningFrom)
+            .putInt(EVENING_TO, s.eveningTo)
+            .putString(EVENING_PLAYLIST, s.eveningPlaylist)
+            .putInt(EVENING_DIM, s.eveningDimPercent)
+            .putBoolean(NIGHT, s.night)
+            .putInt(NIGHT_FROM, s.nightFrom)
+            .putInt(NIGHT_TO, s.nightTo)
             .apply()
         _values.value = s
     }
@@ -98,6 +121,14 @@ class SettingsStore(context: Context) {
             dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
             dreamPlaylist = prefs.getString(DREAM_PLAYLIST, d.dreamPlaylist) ?: d.dreamPlaylist,
             dreamFiles = prefs.getString(DREAM_FILES, null).orEmpty().lines().filter { it.isNotBlank() },
+            evening = prefs.getBoolean(EVENING, d.evening),
+            eveningFrom = prefs.getInt(EVENING_FROM, d.eveningFrom),
+            eveningTo = prefs.getInt(EVENING_TO, d.eveningTo),
+            eveningPlaylist = prefs.getString(EVENING_PLAYLIST, d.eveningPlaylist) ?: d.eveningPlaylist,
+            eveningDimPercent = prefs.getInt(EVENING_DIM, d.eveningDimPercent),
+            night = prefs.getBoolean(NIGHT, d.night),
+            nightFrom = prefs.getInt(NIGHT_FROM, d.nightFrom),
+            nightTo = prefs.getInt(NIGHT_TO, d.nightTo),
         )
     }
 
@@ -117,5 +148,13 @@ class SettingsStore(context: Context) {
         const val DREAM_SHUFFLE = "dream_shuffle"
         const val DREAM_PLAYLIST = "dream_playlist"
         const val DREAM_FILES = "dream_files"
+        const val EVENING = "evening"
+        const val EVENING_FROM = "evening_from"
+        const val EVENING_TO = "evening_to"
+        const val EVENING_PLAYLIST = "evening_playlist"
+        const val EVENING_DIM = "evening_dim_percent"
+        const val NIGHT = "night"
+        const val NIGHT_FROM = "night_from"
+        const val NIGHT_TO = "night_to"
     }
 }
