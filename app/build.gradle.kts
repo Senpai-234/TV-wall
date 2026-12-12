@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    // Placeholder package name, to be fixed before the first release (see CLAUDE.md).
+    // Code package stays de.senpai234.tvwall; the app ID changed in v0.7.1 so Fire TV drops its cached old icon.
     namespace = "de.senpai234.tvwall"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.senpai234.tvwall"
+        applicationId = "de.senpai234.tvwallapp"
         minSdk = 26
         targetSdk = 36
         // CI can override these with -PversionCode=… -PversionName=…

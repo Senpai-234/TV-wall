@@ -32,4 +32,4 @@ Voraussetzung: JDK 17 und Android SDK (Platform 36), z. B. über Android Studio.
 4. OK drücken: Das Video läuft im Vollbild ohne Ton und springt am Ende ohne Ruckler an den Anfang.
 5. Zurück-Taste beendet die Wiedergabe und führt zur Startseite.
 
-Der Paketname `de.senpai234.tvwall` ist ein Platzhalter und wird vor dem ersten Release festgelegt.
+Paketname (App-ID): `de.senpai234.tvwallapp` (seit v0.7.1; vorher `de.senpai234.tvwall`, die alte App bitte deinstallieren).

@@ -21,7 +21,7 @@ TVWall sich selbst als Bildschirmschoner setzen. Ohne Freischaltung funktioniert
 3. PC: [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) laden
    und entpacken. Im Ordner `platform-tools` in die Adresszeile `cmd` tippen, Enter.
 4. `adb connect <IP-des-Fernsehers>` eingeben. Am TV die Debugging-Frage mit „Immer zulassen“ bestätigen.
-5. `adb shell pm grant de.senpai234.tvwall android.permission.WRITE_SECURE_SETTINGS` eingeben.
+5. `adb shell pm grant de.senpai234.tvwallapp android.permission.WRITE_SECURE_SETTINGS` eingeben.
 6. In TVWall › Bildschirmschoner **TVWall als Bildschirmschoner setzen** wählen. Dort lässt sich
    jetzt auch die Startzeit einstellen und der vorherige Schoner wiederherstellen.
 
