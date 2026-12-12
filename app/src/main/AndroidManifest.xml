@@ -37,12 +37,15 @@
         <!-- The launcher entry is an alias with its own name: the Fire TV home screen caches icons
              per entry and kept showing the old icon for .MainActivity, a new entry starts clean.
              The icon lives in drawable, not mipmap: Fire TV has trouble with mipmap icons of
-             sideloaded apps. -->
+             sideloaded apps.
+             Its icon is the wide banner: for sideloaded apps Fire TV fills the "Your Apps" tile with
+             the launcher activity's icon (a square one gets grey bars). Android TV uses the banner
+             attribute anyway; the square app icon stays on the application for settings lists. -->
         <activity-alias
             android:name=".Home"
             android:banner="@drawable/banner"
             android:exported="true"
-            android:icon="@drawable/ic_tvwall"
+            android:icon="@drawable/banner"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
