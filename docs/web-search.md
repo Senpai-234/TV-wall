@@ -23,13 +23,21 @@ Der Schlüssel bleibt nur auf dem Fernseher. Er steckt nicht in der APK und nich
 - Pixabay verlangt: Quelle anzeigen (steht über den Treffern), Suchergebnisse 24 Stunden
   zwischenspeichern (macht die App) und Dateien herunterladen statt direkt verlinken (macht die App).
 
+## Reiter
+
+- **Alle Ergebnisse**: Videos und Bilder aus allen Quellen gemischt.
+- **Videos** / **Bilder**: nur Videos bzw. nur Bilder, ebenfalls aus allen Quellen.
+
+Ohne Pixabay-Schlüssel kommen alle Treffer von Wikimedia. Pexels ist bewusst nicht dabei:
+Die API-Regeln von Pexels verbieten Wallpaper-Apps.
+
 ## Welche Quelle wofür
 
 - **Pixabay** ist Stockmaterial: schöne Natur-, Stadt- und Abstrakt-Videos. Markennamen (z. B. Mercedes)
   und Spiele (z. B. Minecraft) gibt es dort kaum, weil Fotografen dort keine fremden Marken hochladen dürfen.
   Pixabay zeigt dann ähnliche Inhalte, etwa andere Autos.
-- **Wikimedia Commons** (Reiter „Fotos (Wikimedia)“, ohne Schlüssel) hat viele Fotos von echten Autos,
-  Orten und Dingen, frei lizenziert. Fotograf und Lizenz stehen unter jedem Treffer. Videos gibt es dort kaum.
+- **Wikimedia Commons** (ohne Schlüssel) hat viele Fotos von echten Autos, Orten und Dingen,
+  frei lizenziert, dazu einige Videos (WebM). Fotograf und Lizenz stehen unter jedem Treffer.
 - Spielszenen (Minecraft usw.) gehören den Spielefirmen. Eine legale Quelle mit Such-API dafür gibt es nicht.
   Eigene Aufnahmen oder offizielle Hintergründe lassen sich aber über das Upload-Portal oder per Web-Adresse laden.
 

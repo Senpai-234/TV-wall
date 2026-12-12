@@ -34,6 +34,8 @@ data class SearchResult(
     val license: String = "",
     /** True when the search word is in the tags or title: shown first. */
     val exact: Boolean = false,
+    /** File extension of the download. */
+    val ext: String = if (isVideo) "mp4" else "jpg",
 ) {
     val topic: String get() = tags.split(',').firstOrNull()?.trim().orEmpty()
 
@@ -42,7 +44,7 @@ data class SearchResult(
         get() {
             val label = if (source == WebSearch.Source.PIXABAY) "Pixabay" else "Wikimedia"
             val t = topic.take(40).ifBlank { label }
-            return MediaLibrary.cleanName("$t $label $id.${if (isVideo) "mp4" else "jpg"}")
+            return MediaLibrary.cleanName("$t $label $id.$ext")
         }
 }
 
@@ -53,20 +55,31 @@ data class SearchResult(
  *   of app (Pexels forbids wallpaper apps; Unsplash has no videos). Pixabay asks to show the
  *   source, keep results for 24 hours and download instead of hotlinking: all done here.
  *   Pixabay is stock material: brand names and games are rare there.
- * - Wikimedia Commons (freely licensed photos, no key). Much better for brands, cars, places;
- *   authors and licences are shown with each hit.
+ * - Wikimedia Commons (freely licensed photos and WebM videos, no key). Much better for brands,
+ *   cars, places; authors and licences are shown with each hit.
+ *
+ * Pexels is left out on purpose: its API guidelines forbid wallpaper apps.
+ * The tabs (all / videos / pictures) always ask every source; a source that fails or has no
+ * key is skipped, so the others still show their results.
  *
  * The Pixabay key is entered in the upload portal and stays on the TV; it is never in the APK.
  */
 class WebSearch(context: Context, private val http: OkHttpClient) {
 
     enum class Source { PIXABAY, WIKIMEDIA }
-    enum class Kind(val source: Source) { VIDEOS(Source.PIXABAY), IMAGES(Source.PIXABAY), PHOTOS_WIKI(Source.WIKIMEDIA) }
+    /** The search tabs. */
+    enum class Tab { ALL, VIDEOS, IMAGES }
+    /** One kind of request to one source. */
+    private enum class Feed(val source: Source, val video: Boolean) {
+        PIXABAY_VIDEOS(Source.PIXABAY, true), PIXABAY_IMAGES(Source.PIXABAY, false),
+        WIKI_VIDEOS(Source.WIKIMEDIA, true), WIKI_IMAGES(Source.WIKIMEDIA, false),
+    }
 
     class SearchException(val reason: Reason) : Exception(reason.name)
     enum class Reason { NO_KEY, BAD_KEY, NO_NETWORK, LIMIT, FAILED }
 
-    data class Page(val results: List<SearchResult>, val hasMore: Boolean)
+    /** [failed]: sources that could not be asked this time (e.g. no internet to Pixabay). */
+    data class Page(val results: List<SearchResult>, val hasMore: Boolean, val failed: Set<Source> = emptySet())
 
     private val prefs = context.getSharedPreferences("web_search", Context.MODE_PRIVATE)
     private val cacheDir = File(context.cacheDir, "search").apply { mkdirs() }
@@ -85,7 +98,7 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
     fun setKey(raw: String) {
         val k = raw.trim()
         if (!k.matches(Regex("[A-Za-z0-9-]{10,80}"))) throw SearchException(Reason.BAD_KEY)
-        get(pixabayUrl(k, Kind.IMAGES, "test", "en", 1, perPage = 3))
+        get(pixabayUrl(k, video = false, "test", "en", 1, perPage = 3))
         prefs.edit().putString(KEY, k).apply()
         _hasKey.value = true
         cacheDir.listFiles()?.forEach { it.delete() }
@@ -96,31 +109,59 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
         _hasKey.value = false
     }
 
-    /** One page of results for [query]; blocking, call from a background thread. */
-    fun search(query: String, kind: Kind, page: Int): Page {
+    /**
+     * One page of results for [query] from all sources; blocking, call from a background thread.
+     * Throws only if every source failed.
+     */
+    fun search(query: String, tab: Tab, page: Int): Page {
         val q = query.trim()
-        val p = if (kind.source == Source.WIKIMEDIA) wikimedia(q, page) else pixabay(q, kind, page)
-        // Hits that really carry the search word first, the rest ("similar") after them.
-        return p.copy(results = p.results.sortedByDescending { it.exact })
+        val feeds = Feed.entries.filter {
+            (tab == Tab.ALL || it.video == (tab == Tab.VIDEOS)) && (it.source != Source.PIXABAY || key() != null)
+        }
+        val pages = mutableListOf<Page>()
+        val failed = mutableSetOf<Source>()
+        var error: SearchException? = null
+        for (f in feeds) {
+            try {
+                pages += when (f) {
+                    Feed.PIXABAY_VIDEOS -> pixabay(q, video = true, page)
+                    Feed.PIXABAY_IMAGES -> pixabay(q, video = false, page)
+                    Feed.WIKI_VIDEOS -> wikimedia(q, video = true, page)
+                    Feed.WIKI_IMAGES -> wikimedia(q, video = false, page)
+                }
+            } catch (e: SearchException) {
+                failed += f.source
+                if (error == null || e.reason == Reason.BAD_KEY) error = e
+            } catch (e: org.json.JSONException) {
+                failed += f.source
+            }
+        }
+        if (pages.isEmpty() && error != null) throw error
+        // Mix the sources (one from each in turn), then the hits that really carry the search
+        // word first and the rest ("similar") after them; the sort keeps the mixed order.
+        val mixed = mutableListOf<SearchResult>()
+        val lists = pages.map { it.results }
+        for (i in 0 until (lists.maxOfOrNull { it.size } ?: 0)) lists.forEach { l -> l.getOrNull(i)?.let { mixed += it } }
+        return Page(mixed.sortedByDescending { it.exact }, pages.any { it.hasMore }, failed)
     }
 
     // ---- Pixabay ----
 
-    private fun pixabay(query: String, kind: Kind, page: Int): Page {
+    private fun pixabay(query: String, video: Boolean, page: Int): Page {
         val k = key() ?: throw SearchException(Reason.NO_KEY)
         // German and English: tags exist in both languages, and the English index is larger.
         // Brand names like "Mercedes" are often only tagged in one of them.
         val results = LinkedHashMap<Long, SearchResult>()
         var more = false
         for (lang in listOf("de", "en")) {
-            val json = cached("pixabay|$kind|$lang|${query.lowercase()}|$page") {
-                get(pixabayUrl(k, kind, query, lang, page, PER_PAGE))
+            val json = cached("pixabay|$video|$lang|${query.lowercase()}|$page") {
+                get(pixabayUrl(k, video, query, lang, page, PER_PAGE))
             }
             val obj = JSONObject(json)
             val hits = obj.optJSONArray("hits") ?: continue
             for (i in 0 until hits.length()) {
                 val h = hits.getJSONObject(i)
-                val r = (if (kind == Kind.VIDEOS) video(h) else image(h)) ?: continue
+                val r = (if (video) video(h) else image(h)) ?: continue
                 val withMatch = r.copy(exact = matches(query, r.tags))
                 // Same hit in both languages: keep it once, as exact if either language matched.
                 val old = results[r.id]
@@ -173,8 +214,8 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
         )
     }
 
-    private fun pixabayUrl(key: String, kind: Kind, query: String, lang: String, page: Int, perPage: Int): HttpUrl =
-        (if (kind == Kind.VIDEOS) "https://pixabay.com/api/videos/" else "https://pixabay.com/api/")
+    private fun pixabayUrl(key: String, video: Boolean, query: String, lang: String, page: Int, perPage: Int): HttpUrl =
+        (if (video) "https://pixabay.com/api/videos/" else "https://pixabay.com/api/")
             .toHttpUrl().newBuilder()
             .addQueryParameter("key", key)
             .addQueryParameter("q", query.take(100))
@@ -184,12 +225,12 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
             .addQueryParameter("min_width", "1200")
             .addQueryParameter("page", page.toString())
             .addQueryParameter("per_page", perPage.toString())
-            .apply { if (kind == Kind.IMAGES) addQueryParameter("orientation", "horizontal") }
+            .apply { if (!video) addQueryParameter("orientation", "horizontal") }
             .build()
 
     // ---- Wikimedia Commons ----
 
-    private fun wikimedia(query: String, page: Int): Page {
+    private fun wikimedia(query: String, video: Boolean, page: Int): Page {
         val offset = (page - 1) * WIKI_PER_PAGE
         val url = "https://commons.wikimedia.org/w/api.php".toHttpUrl().newBuilder()
             .addQueryParameter("action", "query")
@@ -197,8 +238,8 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
             .addQueryParameter("formatversion", "2")
             .addQueryParameter("generator", "search")
             .addQueryParameter("gsrnamespace", "6") // files
-            // Only photos and pictures, at least HD wide.
-            .addQueryParameter("gsrsearch", "${query.take(100)} filetype:bitmap filew:>1279")
+            // Photos/pictures or videos, at least HD wide.
+            .addQueryParameter("gsrsearch", "${query.take(100)} filetype:${if (video) "video" else "bitmap"} filew:>1279")
             .addQueryParameter("gsrlimit", WIKI_PER_PAGE.toString())
             .addQueryParameter("gsroffset", offset.toString())
             .addQueryParameter("prop", "imageinfo")
@@ -206,12 +247,12 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
             .addQueryParameter("iiurlwidth", "1920")
             .addQueryParameter("iiextmetadatafilter", "Artist|LicenseShortName")
             .build()
-        val obj = JSONObject(cached("wiki|${query.lowercase()}|$page") { get(url) })
+        val obj = JSONObject(cached("wiki|$video|${query.lowercase()}|$page") { get(url) })
         val pages = obj.optJSONObject("query")?.optJSONArray("pages") ?: return Page(emptyList(), false)
         val results = (0 until pages.length())
             .map { pages.getJSONObject(it) }
             .sortedBy { it.optInt("index") } // the API returns pages unordered; index is the rank
-            .mapNotNull { p -> wikiResult(query, p) }
+            .mapNotNull { p -> if (video) wikiVideo(query, p) else wikiResult(query, p) }
         return Page(results, obj.has("continue"))
     }
 
@@ -238,6 +279,40 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
             tags = title,
             license = plain(meta?.optJSONObject("LicenseShortName")?.optString("value")),
             exact = matches(query, title),
+        )
+    }
+
+    private fun wikiVideo(query: String, p: JSONObject): SearchResult? {
+        val info = p.optJSONArray("imageinfo")?.optJSONObject(0) ?: return null
+        val original = info.optString("url")
+        // Only WebM: the player has no decoder for Ogg Theora, the other Commons video format.
+        if (!original.endsWith(".webm", ignoreCase = true)) return null
+        val w = info.optInt("width")
+        val hgt = info.optInt("height")
+        if (!fitsTv(w, hgt)) return null
+        val size = info.optLong("size")
+        // Big originals (often 4K): take Commons' own 1080p copy, which every video above 1080p has.
+        val download = if (size > MAX_ORIGINAL && hgt > 1080) {
+            val name = original.substringAfterLast('/')
+            original.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/$name.1080p.vp9.webm"
+        } else original
+        val meta = info.optJSONObject("extmetadata")
+        val title = p.optString("title").removePrefix("File:").substringBeforeLast('.')
+        return SearchResult(
+            id = p.optLong("pageid"),
+            source = Source.WIKIMEDIA,
+            isVideo = true,
+            // For videos thumburl is a still picture of the video.
+            previewUrl = info.optString("thumburl").replace("/1920px-", "/960px-"),
+            downloadUrl = download,
+            width = w, height = hgt,
+            bytes = if (download == original) size else 0,
+            seconds = 0,
+            user = plain(meta?.optJSONObject("Artist")?.optString("value")),
+            tags = title,
+            license = plain(meta?.optJSONObject("LicenseShortName")?.optString("value")),
+            exact = matches(query, title),
+            ext = "webm",
         )
     }
 
@@ -287,6 +362,8 @@ class WebSearch(context: Context, private val http: OkHttpClient) {
         const val KEY = "pixabay_key"
         const val PER_PAGE = 50
         const val WIKI_PER_PAGE = 40
+        /** Larger Commons videos are downloaded as their 1080p copy. */
+        const val MAX_ORIGINAL = 300L * 1024 * 1024
         const val CACHE_MS = 24L * 60 * 60 * 1000
     }
 }
