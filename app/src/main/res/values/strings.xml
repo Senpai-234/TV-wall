@@ -22,6 +22,8 @@
     <string name="player_nothing">Die Datei wurde nicht gefunden.</string>
     <string name="player_error">„%1$s“ lässt sich nicht anzeigen.</string>
     <string name="player_error_detail">„%1$s“ lässt sich nicht abspielen (%2$s).</string>
+    <string name="home_theme_to_light">☀ Hell</string>
+    <string name="home_theme_to_dark">☾ Dunkel</string>
     <string name="home_settings">Einstellungen</string>
 
     <string name="settings_title">Einstellungen</string>
@@ -32,19 +34,23 @@
     <string name="settings_theme_desc">Helles oder dunkles Menü. Die Wiedergabe bleibt immer schwarz.</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_light">Hell</string>
+    <string name="settings_slideshow">Diashow</string>
+    <string name="settings_slideshow_desc">Bilder wechseln von selbst. Aus: Bilder wechseln nur mit ▶ auf der Fernbedienung.</string>
     <string name="settings_image_duration">Anzeigedauer pro Bild</string>
-    <string name="settings_image_duration_desc">So lange bleibt ein Bild in der Diashow stehen.</string>
+    <string name="settings_fade">Überblendung</string>
+    <string name="settings_fade_none">Keine</string>
+    <string name="settings_fade_half">0,5 Sekunden</string>
     <string name="settings_loop">Videos in Schleife</string>
-    <string name="settings_loop_desc">Aus: Jedes Video läuft einmal, dann kommt das nächste.</string>
+    <string name="settings_loop_desc">Kurze Videos wiederholen sich. Aus: Jedes Video läuft einmal, dann kommt das nächste.</string>
     <string name="settings_min_video">Mindestdauer pro Video</string>
-    <string name="settings_min_video_desc">Kurze Loops wiederholen sich so lange, bevor die Playlist weitergeht.</string>
+    <string name="settings_sound">Ton</string>
+    <string name="settings_sound_desc">Ton der Videos. Ab Werk aus.</string>
     <string name="settings_volume">Lautstärke</string>
-    <string name="settings_volume_desc">Ton der Videos. Standard ist stumm.</string>
-    <string name="settings_volume_muted">Stumm</string>
     <string name="settings_dim">Abdunklung</string>
     <string name="settings_dim_desc">Macht die Wiedergabe dunkler, z. B. für abends.</string>
     <string name="settings_warmth">Wärmefilter</string>
     <string name="settings_warmth_desc">Färbt das Bild wärmer und mindert blaues Licht.</string>
+    <string name="settings_strength">Stärke</string>
 
     <plurals name="duration_seconds">
         <item quantity="one">%1$d Sekunde</item>

@@ -44,8 +44,9 @@ import java.io.File
  * - Videos loop gaplessly (REPEAT_MODE_ONE). In a playlist a video repeats until at least
  *   the configured minimum time has passed and then moves on at the end of a pass, so short
  *   loops do not flicker by, and long videos play once. With loop off every video plays once.
- * - Images are shown for the configured time and cross-faded.
- * - Volume, dimming and warm filter come from [Settings].
+ * - Images are shown for the configured time and cross-faded; with the slideshow off they
+ *   only change with D-pad right.
+ * - Sound, dimming and warm filter come from [Settings].
  * - Back closes the player, D-pad right skips to the next item.
  * - Files that cannot be played are skipped with a message; if nothing works the player closes.
  */
@@ -101,7 +102,7 @@ class PlayerActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 AndroidView(factory = { playerView }, modifier = Modifier.fillMaxSize())
                 // Images lie above the video layer and fade into each other.
-                Crossfade(targetState = currentImage, animationSpec = tween(FADE_MS), label = "image") { image ->
+                Crossfade(targetState = currentImage, animationSpec = tween(settings.fadeMs), label = "image") { image ->
                     if (image != null) {
                         AsyncImage(
                             model = image,
@@ -114,16 +115,16 @@ class PlayerActivity : ComponentActivity() {
                     }
                 }
                 // Filters lie above everything: warm tint first, then darkening.
-                if (settings.warmthPercent > 0) {
+                if (settings.warm) {
                     Box(Modifier.fillMaxSize().background(WARM.copy(alpha = settings.warmthPercent / 100f * MAX_WARM_ALPHA)))
                 }
-                if (settings.dimPercent > 0) {
+                if (settings.dim) {
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.dimPercent / 100f)))
                 }
             }
             // Slideshow timer: restarts whenever the shown image changes.
             LaunchedEffect(currentImage) {
-                if (currentImage != null && playlist.size > 1) {
+                if (settings.slideshow && currentImage != null && playlist.size > 1) {
                     delay(settings.imageSeconds * 1000L)
                     next()
                 }
@@ -138,7 +139,7 @@ class PlayerActivity : ComponentActivity() {
         if (isFinishing) return
         val exo = ExoPlayer.Builder(this).build().apply {
             repeatMode = if (settings.loopVideos) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-            volume = settings.volumePercent / 100f
+            volume = if (settings.sound) settings.volumePercent / 100f else 0f
             addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     onItemFailed(playlist.getOrNull(index)?.name, error.errorCodeName)
@@ -237,7 +238,6 @@ class PlayerActivity : ComponentActivity() {
         private const val MODE_ONE = "one"
         private const val MODE_ALL = "all"
 
-        private const val FADE_MS = 1_000
         private val WARM = Color(0xFFFF8A1E)
         /** Warm filter at 100 %: strong enough to cut blue light, video stays recognisable. */
         private const val MAX_WARM_ALPHA = 0.35f
