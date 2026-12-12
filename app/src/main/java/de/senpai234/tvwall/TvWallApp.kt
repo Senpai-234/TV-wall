@@ -10,6 +10,10 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import okhttp3.OkHttpClient
 import java.io.File
 import java.io.IOException
@@ -21,7 +25,7 @@ import java.util.concurrent.TimeUnit
  * screensaver is visible.
  * Fire OS may kill the app in standby; then the server simply starts again with the next screen.
  */
-class TvWallApp : Application() {
+class TvWallApp : Application(), SingletonImageLoader.Factory {
 
     /** What the start screen shows about the upload portal. */
     sealed interface PortalState {
@@ -41,6 +45,7 @@ class TvWallApp : Application() {
         private set
     lateinit var webSearch: WebSearch
         private set
+    private lateinit var http: OkHttpClient
 
     private val _portal = MutableStateFlow<PortalState>(PortalState.Starting)
     val portal: StateFlow<PortalState> = _portal.asStateFlow()
@@ -64,7 +69,12 @@ class TvWallApp : Application() {
         val http = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
+            // Wikimedia asks every app to name itself; generic library names get blocked.
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
+            }
             .build()
+        this.http = http
         downloader = Downloader(http, library)
         webSearch = WebSearch(this, http)
         watchNetwork()
@@ -78,6 +88,12 @@ class TvWallApp : Application() {
             override fun onActivityDestroyed(activity: Activity) {}
         })
     }
+
+    /** Previews of search results load through the same client, with the same User-Agent. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { http })) }
+            .build()
 
     /** What the screensaver (and its test) shows: the chosen playlist, else all media. */
     fun screensaverFiles(): List<File> {
@@ -148,5 +164,6 @@ class TvWallApp : Application() {
 
     companion object {
         private const val TAG = "TvWallApp"
+        private const val USER_AGENT = "TVWall (https://github.com/Senpai-234/TV-wall)"
     }
 }

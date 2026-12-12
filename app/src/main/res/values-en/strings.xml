@@ -138,7 +138,7 @@
     <string name="search_source">Videos and pictures from Pixabay (pixabay.com). Only landscape results that fit the TV are shown.</string>
     <string name="search_intro">Enter a search word above. OK on a result downloads it to your media, then OK plays it.</string>
     <string name="search_loading">Searching …</string>
-    <string name="search_nothing">No fitting results for “%1$s”. Try another word.</string>
+    <string name="search_nothing">No fitting results for “%1$s”. Try another word or “Photos (Wikimedia)”.</string>
     <string name="search_more">Load more</string>
     <string name="search_in_library">✓ In your media</string>
     <string name="search_downloading">downloading …</string>
@@ -154,7 +154,6 @@
     <string name="search_key_step3">Open the address on the right on your PC (upload portal).</string>
     <string name="search_key_step4">Paste the key under “Web search” at the bottom and click “Save”.</string>
     <string name="search_key_note">The key stays on this TV only. Once it is saved, the search appears here.</string>
-    <string name="search_key_waiting">Waiting for the key …</string>
 
     <string name="add_url_title">Add by web address</string>
     <string name="add_url_hint">The address must point directly to a video or picture, e.g. https://…/sea.mp4. The TV then downloads the file itself.</string>
@@ -184,4 +183,9 @@
     <string name="ssp_hint_picked">OK on a preview adds the file (✓) or removes it. The number is the order when “In order” is set.</string>
     <string name="ssp_empty_list">This playlist is empty, so the screensaver shows all media.</string>
     <string name="ssp_empty_library">No media yet, so the screensaver shows the sample loop.</string>
+
+    <string name="search_wiki">Photos (Wikimedia)</string>
+    <string name="search_source_wiki">Photos from Wikimedia Commons (commons.wikimedia.org), freely licensed. Author and licence are shown with each photo. Many more brands, cars and places than on Pixabay. No key needed.</string>
+    <string name="search_similar">Similar results that do not mention “%1$s”:</string>
+    <string name="search_only_similar">No exact results for “%1$s”. Pixabay shows similar content instead. Tip: try “Photos (Wikimedia)”.</string>
 </resources>

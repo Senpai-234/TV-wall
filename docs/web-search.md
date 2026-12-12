@@ -1,7 +1,8 @@
 # Web-Suche einrichten
 
-Die Suche (Lupe im Seitenmenü) findet Videos und Bilder auf [Pixabay](https://pixabay.com),
-die ins Querformat des Fernsehers passen. Ein Treffer wird mit OK in deine Medien geladen,
+Die Suche (Lupe im Seitenmenü) findet Videos und Bilder auf [Pixabay](https://pixabay.com)
+und Fotos auf [Wikimedia Commons](https://commons.wikimedia.org), die ins Querformat des Fernsehers passen.
+Treffer, die das Suchwort wirklich in der Beschreibung haben, stehen oben; darunter folgen „ähnliche Treffer“. Ein Treffer wird mit OK in deine Medien geladen,
 danach spielt OK ihn ab.
 
 ## Einmalig: kostenlosen Schlüssel holen
@@ -21,6 +22,16 @@ Der Schlüssel bleibt nur auf dem Fernseher. Er steckt nicht in der APK und nich
   Unsplash hat keine Videos.
 - Pixabay verlangt: Quelle anzeigen (steht über den Treffern), Suchergebnisse 24 Stunden
   zwischenspeichern (macht die App) und Dateien herunterladen statt direkt verlinken (macht die App).
+
+## Welche Quelle wofür
+
+- **Pixabay** ist Stockmaterial: schöne Natur-, Stadt- und Abstrakt-Videos. Markennamen (z. B. Mercedes)
+  und Spiele (z. B. Minecraft) gibt es dort kaum, weil Fotografen dort keine fremden Marken hochladen dürfen.
+  Pixabay zeigt dann ähnliche Inhalte, etwa andere Autos.
+- **Wikimedia Commons** (Reiter „Fotos (Wikimedia)“, ohne Schlüssel) hat viele Fotos von echten Autos,
+  Orten und Dingen, frei lizenziert. Fotograf und Lizenz stehen unter jedem Treffer. Videos gibt es dort kaum.
+- Spielszenen (Minecraft usw.) gehören den Spielefirmen. Eine legale Quelle mit Such-API dafür gibt es nicht.
+  Eigene Aufnahmen oder offizielle Hintergründe lassen sich aber über das Upload-Portal oder per Web-Adresse laden.
 
 ## Grenzen
 
