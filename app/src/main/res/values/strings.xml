@@ -47,6 +47,15 @@
     <string name="settings_dim_desc">Macht die Wiedergabe dunkler, z. B. für abends.</string>
     <string name="settings_warmth">Wärmefilter</string>
     <string name="settings_warmth_desc">Färbt das Bild wärmer und mindert blaues Licht.</string>
+    <string name="settings_evening">Zeitplan Abend</string>
+    <string name="settings_evening_desc">Abends zeigt der Bildschirmschoner eine eigene Playlist. Die Abdunklung gilt auch im Player.</string>
+    <string name="settings_evening_playlist">Playlist am Abend</string>
+    <string name="settings_evening_dim">Abends abdunkeln</string>
+    <string name="settings_night">Nachtruhe</string>
+    <string name="settings_night_desc">Nachts startet der Bildschirmschoner nicht, der Fernseher kann in den Standby gehen. Ein laufender Player schließt sich.</string>
+    <string name="settings_from">Von</string>
+    <string name="settings_to">Bis</string>
+    <string name="settings_all_media">Alle Medien</string>
     <string name="settings_strength">Stärke</string>
 
     <string name="dream_label">TVWall</string>

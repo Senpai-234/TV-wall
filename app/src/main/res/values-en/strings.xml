@@ -46,6 +46,15 @@
     <string name="settings_dim_desc">Makes playback darker, e.g. for the evening.</string>
     <string name="settings_warmth">Warm filter</string>
     <string name="settings_warmth_desc">Tints the picture warmer and reduces blue light.</string>
+    <string name="settings_evening">Evening schedule</string>
+    <string name="settings_evening_desc">In the evening the screensaver shows its own playlist. The dimming also applies to the player.</string>
+    <string name="settings_evening_playlist">Evening playlist</string>
+    <string name="settings_evening_dim">Dim in the evening</string>
+    <string name="settings_night">Night rest</string>
+    <string name="settings_night_desc">At night the screensaver does not start, so the TV can go to standby. A running player closes.</string>
+    <string name="settings_from">From</string>
+    <string name="settings_to">To</string>
+    <string name="settings_all_media">All media</string>
     <string name="settings_strength">Strength</string>
 
     <string name="dream_label">TVWall</string>

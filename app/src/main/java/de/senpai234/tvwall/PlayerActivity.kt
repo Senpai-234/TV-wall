@@ -3,11 +3,17 @@ package de.senpai234.tvwall
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -16,10 +22,29 @@ import java.io.File
 /**
  * Fullscreen player for the sample, a single file, a playlist or the screensaver's selection.
  * Playback itself is in [WallEngine]. Back closes the player, D-pad right skips to the next item.
+ * Schedule: evening dimming (and the evening playlist in screensaver mode) switch in and out
+ * while it plays; when the night rest begins the player closes. Started at night, it plays.
  */
 class PlayerActivity : ComponentActivity() {
 
-    private var engine: WallEngine? = null
+    private var engine by mutableStateOf<WallEngine?>(null)
+    private var files: List<File> = emptyList()
+    private var screensaverMode = false
+    private var phase = Schedule.Phase.DAY
+    private var started = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val checkSchedule = object : Runnable {
+        override fun run() {
+            val now = Schedule.phase((application as TvWallApp).settings.values.value)
+            if (now != phase) {
+                if (now == Schedule.Phase.NIGHT) { finish(); return }
+                engine?.stop()
+                engine = newEngine(now)
+                if (started) engine?.start()
+            }
+            handler.postDelayed(this, Schedule.CHECK_MS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,17 +71,32 @@ class PlayerActivity : ComponentActivity() {
             return
         }
 
-        val e = WallEngine(this, app.settings.values.value, playlist, endless = false, onDone = ::finish)
-        engine = e
-        setContent { e.Content() }
+        files = playlist
+        screensaverMode = mode == MODE_SCREENSAVER
+        engine = newEngine(Schedule.phase(app.settings.values.value))
+        // A new engine (evening starts or ends) replaces the old picture.
+        setContent { engine?.let { e -> key(e) { e.Content() } } }
+    }
+
+    private fun newEngine(now: Schedule.Phase): WallEngine {
+        phase = now
+        val app = application as TvWallApp
+        val playlist = if (screensaverMode) app.screensaverFiles(now) else files
+        val settings = Schedule.effective(app.settings.values.value, now)
+        return WallEngine(this, settings, playlist, endless = false, onDone = ::finish)
     }
 
     override fun onStart() {
         super.onStart()
-        if (!isFinishing) engine?.start()
+        if (isFinishing) return
+        started = true
+        engine?.start()
+        handler.postDelayed(checkSchedule, Schedule.CHECK_MS)
     }
 
     override fun onStop() {
+        started = false
+        handler.removeCallbacks(checkSchedule)
         engine?.stop()
         super.onStop()
     }

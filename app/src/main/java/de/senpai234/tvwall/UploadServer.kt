@@ -94,7 +94,10 @@ class UploadServer(port: Int, private val app: TvWallApp) : NanoHTTPD(port) {
     }
 
     private fun page(): Response {
-        val bytes = assets.open("web/index.html").use { it.readBytes() }
+        var html = assets.open("web/index.html").use { it.readBytes() }.toString(Charsets.UTF_8)
+        // The portal follows the TV's light/dark setting (read at each page load).
+        if (!app.settings.values.value.darkMode) html = html.replaceFirst("<html lang=\"de\">", "<html lang=\"de\" data-theme=\"light\">")
+        val bytes = html.toByteArray(Charsets.UTF_8)
         return newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", bytes.inputStream(), bytes.size.toLong())
     }
 

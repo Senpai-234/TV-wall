@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TVWall – Upload</title>
 <style>
-  :root { color-scheme: dark; --bg:#111418; --card:#1c2128; --line:#2d333b; --text:#e6edf3; --muted:#9aa4af; --accent:#4c9aff; --bad:#ff6b6b; --ok:#3fb950; }
+  :root { color-scheme: dark; --bg:#111418; --card:#1c2128; --line:#2d333b; --text:#e6edf3; --muted:#9aa4af; --accent:#4c9aff; --bad:#ff6b6b; --ok:#3fb950; --btn:#2b3340; --field:#0d1117; }
+  /* Light colours: the TV sets data-theme="light" when its menu is set to "Hell". */
+  :root[data-theme="light"] { color-scheme: light; --bg:#f4f6f8; --card:#ffffff; --line:#d0d7de; --text:#1f2328; --muted:#59636e; --accent:#0969da; --bad:#cf222e; --ok:#1a7f37; --btn:#eef1f4; --field:#ffffff; }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
   main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
@@ -15,7 +17,7 @@
   .muted { color: var(--muted); }
   #drop { margin-top: 18px; border: 2px dashed var(--line); border-radius: 14px; padding: 28px 16px; text-align: center; background: var(--card); }
   #drop.over { border-color: var(--accent); }
-  button, .btn { font: inherit; color: var(--text); background: #2b3340; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button, .btn { font: inherit; color: var(--text); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
   button:hover, .btn:hover { border-color: var(--accent); }
   .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 12px 20px; }
   button:disabled { opacity: .4; cursor: default; }
@@ -27,7 +29,7 @@
   li.item { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 8px; flex-wrap: wrap; }
   .thumb { width: 112px; height: 63px; border-radius: 6px; background: #000 center/cover no-repeat; flex: none; display:flex; align-items:center; justify-content:center; font-size:.8rem; color:var(--muted); }
   .info { flex: 1; min-width: 160px; }
-  .info input { width: 100%; font: inherit; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .info input { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
   .actions { display: flex; gap: 6px; }
   .actions button { padding: 6px 10px; }
   #msg { min-height: 1.5em; margin-top: 10px; }
@@ -36,8 +38,8 @@
   ol li { margin: 8px 0; }
   .cmd { display: flex; gap: 6px; margin: 6px 0; }
   .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .row input { flex: 1; min-width: 220px; font: inherit; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-  .cmd input { flex: 1; font: 14px ui-monospace, Consolas, monospace; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .row input { flex: 1; min-width: 220px; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .cmd input { flex: 1; font: 14px ui-monospace, Consolas, monospace; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 </style>
 </head>
 <body>
