@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Gear icon next to TVWall in the system's screensaver list opens the setup screen. -->
 <dream xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="de.senpai234.tvwall/.ScreensaverActivity" />
+    android:settingsActivity="de.senpai234.tvwallapp/de.senpai234.tvwall.ScreensaverActivity" />

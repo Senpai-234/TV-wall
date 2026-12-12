@@ -129,7 +129,7 @@ let files = [];
 
 // Screensaver commands: the TV's address is the one this page was opened with.
 $("cmdConnect").value = "adb connect " + location.hostname;
-$("cmdGrant").value = "adb shell pm grant de.senpai234.tvwall android.permission.WRITE_SECURE_SETTINGS";
+$("cmdGrant").value = "adb shell pm grant de.senpai234.tvwallapp android.permission.WRITE_SECURE_SETTINGS";
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
   const input = $(b.dataset.copy);
   input.select();
