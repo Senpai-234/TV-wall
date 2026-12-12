@@ -27,10 +27,15 @@ data class Settings(
     val warmthPercent: Int = 50,
     /** Screensaver plays the library in random order (off: in library order). */
     val dreamShuffle: Boolean = true,
-    /** Playlist the screensaver shows; [PlaylistStore.ALL] means all media. */
+    /** What the screensaver shows: [PlaylistStore.ALL], a playlist id, or [DREAM_PICKED]. */
     val dreamPlaylist: String = PlaylistStore.ALL,
+    /** The files chosen one by one for the screensaver (used with [DREAM_PICKED]). */
+    val dreamFiles: List<String> = emptyList(),
 ) {
     companion object {
+        /** [dreamPlaylist] value: the screensaver shows [dreamFiles]. */
+        const val DREAM_PICKED = "@picked"
+
         // The values each setting can take; the settings screen steps through them.
         val IMAGE_SECONDS = listOf(5, 10, 15, 30, 60, 120, 300, 600)
         val FADE_MS = listOf(0, 500, 1000, 2000, 3000)
@@ -66,6 +71,7 @@ class SettingsStore(context: Context) {
             .putInt(WARMTH, s.warmthPercent)
             .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
             .putString(DREAM_PLAYLIST, s.dreamPlaylist)
+            .putString(DREAM_FILES, s.dreamFiles.joinToString("\n"))
             .apply()
         _values.value = s
     }
@@ -91,6 +97,7 @@ class SettingsStore(context: Context) {
             warmthPercent = if (warmth > 0) warmth else d.warmthPercent,
             dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
             dreamPlaylist = prefs.getString(DREAM_PLAYLIST, d.dreamPlaylist) ?: d.dreamPlaylist,
+            dreamFiles = prefs.getString(DREAM_FILES, null).orEmpty().lines().filter { it.isNotBlank() },
         )
     }
 
@@ -109,5 +116,6 @@ class SettingsStore(context: Context) {
         const val WARMTH = "warmth_percent"
         const val DREAM_SHUFFLE = "dream_shuffle"
         const val DREAM_PLAYLIST = "dream_playlist"
+        const val DREAM_FILES = "dream_files"
     }
 }

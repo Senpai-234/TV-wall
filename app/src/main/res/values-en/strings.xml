@@ -60,7 +60,6 @@
     <string name="ss_test">▶  Test now</string>
     <string name="ss_test_desc">Shows right away what the screensaver looks like. Back ends the test.</string>
     <string name="ss_order">Order</string>
-    <string name="ss_order_desc">The screensaver shows the playlist you chose for it (otherwise all media, or the sample loop if there is none). All other settings apply as in playback.</string>
     <string name="ss_order_shuffle">Shuffle</string>
     <string name="ss_order_list">In order</string>
     <string name="ss_setup">Set up</string>
@@ -176,4 +175,13 @@
 
     <string name="settings_screensaver">Set up screensaver</string>
     <string name="settings_screensaver_desc">Status, test and setup of the screensaver.</string>
+
+    <string name="ss_content">Content: %1$s</string>
+    <string name="ss_content_desc">Choose a playlist or single files, with preview. Order: %1$s.</string>
+    <string name="ssp_title">What does the screensaver show?</string>
+    <string name="ssp_picked">Own selection (%1$d)</string>
+    <string name="ssp_hint">This is the selection. OK on a preview plays the file.</string>
+    <string name="ssp_hint_picked">OK on a preview adds the file (✓) or removes it. The number is the order when “In order” is set.</string>
+    <string name="ssp_empty_list">This playlist is empty, so the screensaver shows all media.</string>
+    <string name="ssp_empty_library">No media yet, so the screensaver shows the sample loop.</string>
 </resources>

@@ -54,6 +54,12 @@ class TvWallApp : Application() {
         library = MediaLibrary(this)
         settings = SettingsStore(this)
         playlists = PlaylistStore(this, library)
+        // Files picked for the screensaver keep up with renames, like playlists do.
+        val playlistRename = library.onRenamed
+        library.onRenamed = { from, to ->
+            playlistRename?.invoke(from, to)
+            settings.update { s -> s.copy(dreamFiles = s.dreamFiles.map { if (it == from) to else it }) }
+        }
         // One HTTP client for search and downloads; generous read timeout for slow servers.
         val http = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -76,7 +82,9 @@ class TvWallApp : Application() {
     /** What the screensaver (and its test) shows: the chosen playlist, else all media. */
     fun screensaverFiles(): List<File> {
         val s = settings.values.value
-        val files = playlists.files(s.dreamPlaylist).ifEmpty { playlists.files(PlaylistStore.ALL) }
+        val chosen = if (s.dreamPlaylist == Settings.DREAM_PICKED) s.dreamFiles.mapNotNull { library.find(it)?.file }
+        else playlists.files(s.dreamPlaylist)
+        val files = chosen.ifEmpty { playlists.files(PlaylistStore.ALL) }
         return if (s.dreamShuffle) files.shuffled() else files
     }
 
