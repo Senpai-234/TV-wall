@@ -71,7 +71,7 @@ private fun PickScreen(app: TvWallApp, s: Settings) {
             Text(stringResource(R.string.ssp_title), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-                item {
+                item(key = "all") {
                     Choice(stringResource(R.string.pl_all, items.size), source == PlaylistStore.ALL, Modifier.focusRequester(first)) {
                         choose(PlaylistStore.ALL)
                     }
@@ -79,7 +79,7 @@ private fun PickScreen(app: TvWallApp, s: Settings) {
                 items(lists, key = { it.id }) { p ->
                     Choice(p.name, source == p.id) { choose(p.id) }
                 }
-                item {
+                item(key = "picked") {
                     val n = s.dreamFiles.count { name -> items.any { it.name == name } }
                     Choice(stringResource(R.string.ssp_picked, n), picked) { choose(Settings.DREAM_PICKED) }
                 }
@@ -144,9 +144,5 @@ private fun PickScreen(app: TvWallApp, s: Settings) {
 
 /** A selectable option: filled when selected. */
 @Composable
-private fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    if (selected) Button(onClick = onClick, modifier = modifier) { OneLine("✓  $text") }
-    else OutlinedButton(onClick = onClick, modifier = modifier) {
-        Text(text, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
+private fun Choice(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    SelectButton(text, selected, onClick, modifier)

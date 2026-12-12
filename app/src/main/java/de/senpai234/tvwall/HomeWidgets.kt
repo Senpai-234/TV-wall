@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Card
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
@@ -93,6 +95,24 @@ fun MediaCard(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
         )
     }
+}
+
+/**
+ * A choice that can be selected (list, tab). Always the same button with other colours:
+ * swapping between two button types on OK would destroy the focused button, and the focus
+ * would fall back to the side menu.
+ */
+@Composable
+fun SelectButton(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.colors(
+            containerColor = if (selected) c.primary else c.surfaceVariant,
+            contentColor = if (selected) c.onPrimary else c.onSurface,
+        ),
+    ) { OneLine(if (selected) "✓  $text" else text) }
 }
 
 /** Small label on top of a picture, readable on bright and dark images. */
