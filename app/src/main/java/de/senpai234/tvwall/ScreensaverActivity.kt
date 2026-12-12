@@ -50,7 +50,6 @@ class ScreensaverActivity : ComponentActivity() {
         setContent {
             val s by app.settings.values.collectAsState()
             val portal by app.portal.collectAsState()
-            val items by app.library.items.collectAsState()
             TvWallTheme(dark = s.darkMode) {
                 ScreensaverScreen(
                     refresh = refresh,
@@ -58,12 +57,7 @@ class ScreensaverActivity : ComponentActivity() {
                     portal = portal,
                     onRefresh = { refresh++ },
                     onToggleOrder = { app.settings.update { it.copy(dreamShuffle = !it.dreamShuffle) } },
-                    onTest = {
-                        startActivity(
-                            if (items.isEmpty()) PlayerActivity.playSample(this)
-                            else PlayerActivity.playAll(this, s.dreamShuffle),
-                        )
-                    },
+                    onTest = { startActivity(PlayerActivity.playScreensaver(this)) },
                 )
             }
         }

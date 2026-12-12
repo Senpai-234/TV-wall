@@ -10,8 +10,11 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import okhttp3.OkHttpClient
+import java.io.File
 import java.io.IOException
 import java.net.Inet4Address
+import java.util.concurrent.TimeUnit
 
 /**
  * Holds the media library and runs the upload server while any of our screens or the
@@ -32,6 +35,12 @@ class TvWallApp : Application() {
         private set
     lateinit var settings: SettingsStore
         private set
+    lateinit var playlists: PlaylistStore
+        private set
+    lateinit var downloader: Downloader
+        private set
+    lateinit var webSearch: WebSearch
+        private set
 
     private val _portal = MutableStateFlow<PortalState>(PortalState.Starting)
     val portal: StateFlow<PortalState> = _portal.asStateFlow()
@@ -44,6 +53,14 @@ class TvWallApp : Application() {
         super.onCreate()
         library = MediaLibrary(this)
         settings = SettingsStore(this)
+        playlists = PlaylistStore(this, library)
+        // One HTTP client for search and downloads; generous read timeout for slow servers.
+        val http = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
+        downloader = Downloader(http, library)
+        webSearch = WebSearch(this, http)
         watchNetwork()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) = screenShown()
@@ -54,6 +71,13 @@ class TvWallApp : Application() {
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })
+    }
+
+    /** What the screensaver (and its test) shows: the chosen playlist, else all media. */
+    fun screensaverFiles(): List<File> {
+        val s = settings.values.value
+        val files = playlists.files(s.dreamPlaylist).ifEmpty { playlists.files(PlaylistStore.ALL) }
+        return if (s.dreamShuffle) files.shuffled() else files
     }
 
     /** Called by every screen when it becomes visible; the first one starts the server. */
@@ -70,7 +94,7 @@ class TvWallApp : Application() {
         if (server != null) return
         // Port 8080 first; if another app uses it, try the next few.
         for (port in UploadServer.DEFAULT_PORT until UploadServer.DEFAULT_PORT + 10) {
-            val s = UploadServer(port, library, assets)
+            val s = UploadServer(port, this)
             try {
                 // Generous read timeout: phones on weak Wi-Fi pause between upload chunks.
                 s.start(30_000, true)

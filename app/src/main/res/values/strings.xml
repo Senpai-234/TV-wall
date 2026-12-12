@@ -2,11 +2,8 @@
 <resources>
     <string name="app_name">TVWall</string>
     <string name="home_subtitle">Animierte Hintergründe für deinen Fernseher · Version %1$s</string>
-    <string name="home_play_all">Alle abspielen</string>
     <string name="home_play_shuffle">Zufällig abspielen</string>
     <string name="home_play_sample">Beispiel-Loop</string>
-    <string name="home_library_title">Deine Medien (%1$d)</string>
-    <string name="home_library_empty">Noch keine Medien. Lade Videos oder Bilder über die Adresse rechts hoch, am Handy einfach den QR-Code scannen.</string>
     <string name="home_type_video">Video</string>
     <string name="home_type_image">Bild</string>
 
@@ -52,8 +49,6 @@
     <string name="settings_warmth_desc">Färbt das Bild wärmer und mindert blaues Licht.</string>
     <string name="settings_strength">Stärke</string>
 
-    <string name="home_screensaver">Bildschirmschoner</string>
-
     <string name="dream_label">TVWall</string>
     <string name="ss_title">Bildschirmschoner</string>
     <string name="ss_intro">Wenn du eine Weile nichts drückst, startet TVWall von selbst und zeigt deine Medien. Jede Taste auf der Fernbedienung beendet den Bildschirmschoner.</string>
@@ -66,7 +61,7 @@
     <string name="ss_test">▶  Jetzt testen</string>
     <string name="ss_test_desc">Zeigt sofort, wie der Bildschirmschoner aussieht. Zurück beendet den Test.</string>
     <string name="ss_order">Reihenfolge</string>
-    <string name="ss_order_desc">Der Bildschirmschoner zeigt alle deine Medien, ohne Medien den Beispiel-Loop. Die übrigen Einstellungen gelten wie beim Abspielen.</string>
+    <string name="ss_order_desc">Der Bildschirmschoner zeigt die Playlist, die du dafür gewählt hast (sonst alle Medien, ohne Medien den Beispiel-Loop). Die übrigen Einstellungen gelten wie beim Abspielen.</string>
     <string name="ss_order_shuffle">Zufällig</string>
     <string name="ss_order_list">Der Reihe nach</string>
     <string name="ss_setup">Einrichten</string>
@@ -118,4 +113,69 @@
         <item quantity="one">%1$d Stunde</item>
         <item quantity="other">%1$d Stunden</item>
     </plurals>
+
+    <!-- Side menu (icons only; these texts are read out by screen readers and shown as titles) -->
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_search">Web-Suche</string>
+    <string name="nav_add">Eigene Dateien hinzufügen</string>
+
+    <string name="pl_all">Alle Medien (%1$d)</string>
+    <string name="pl_new">Neue Playlist</string>
+    <string name="pl_default_name">Playlist</string>
+    <string name="pl_play">Abspielen</string>
+    <string name="pl_pick">Medien auswählen</string>
+    <string name="pl_pick_hint">OK auf ein Bild oder Video nimmt es in die Playlist auf (✓) oder wieder heraus. Fertig mit dem Knopf oben.</string>
+    <string name="pl_done">Fertig</string>
+    <string name="pl_rename">Umbenennen</string>
+    <string name="pl_delete">Playlist löschen</string>
+    <string name="pl_delete_confirm">Wirklich löschen? Nochmal OK</string>
+    <string name="pl_set_dream">Als Bildschirmschoner verwenden</string>
+    <string name="pl_is_dream">✓ Läuft als Bildschirmschoner</string>
+    <string name="pl_library_empty">Noch keine Medien. Über das Plus-Symbol links lädst du Dateien vom Handy oder per Web-Adresse, über die Lupe findest du Hintergründe im Internet.</string>
+    <string name="pl_list_empty">Diese Playlist ist noch leer. Wähle oben „Medien auswählen“.</string>
+
+    <string name="search_placeholder">Suchbegriff, z. B. Mercedes</string>
+    <string name="search_go">Suchen</string>
+    <string name="search_videos">Videos</string>
+    <string name="search_images">Bilder</string>
+    <string name="search_source">Videos und Bilder von Pixabay (pixabay.com). Es werden nur Treffer im Querformat gezeigt, die auf den Fernseher passen.</string>
+    <string name="search_intro">Gib oben einen Suchbegriff ein. OK auf einen Treffer lädt ihn in deine Medien, danach spielt OK ihn ab.</string>
+    <string name="search_loading">Suche läuft …</string>
+    <string name="search_nothing">Zu „%1$s“ gibt es keine passenden Treffer. Versuch ein anderes Wort, auch auf Englisch.</string>
+    <string name="search_more">Mehr laden</string>
+    <string name="search_in_library">✓ In deinen Medien</string>
+    <string name="search_downloading">lädt …</string>
+    <string name="search_failed">Fehlgeschlagen, OK versucht es erneut</string>
+    <string name="search_err_key">Pixabay lehnt den Schlüssel ab. Trag ihn im Upload-Portal neu ein.</string>
+    <string name="search_err_network">Keine Verbindung zum Internet. Prüfe das WLAN des Fernsehers.</string>
+    <string name="search_err_limit">Zu viele Suchen in kurzer Zeit. Bitte eine Minute warten.</string>
+    <string name="search_err_failed">Pixabay hat nicht geantwortet. Bitte später nochmal versuchen.</string>
+    <string name="search_key_title">Web-Suche einrichten (einmalig)</string>
+    <string name="search_key_intro">Die Suche nutzt Pixabay. Dafür brauchst du einen kostenlosen Schlüssel. Das geht am einfachsten am PC:</string>
+    <string name="search_key_step1">Auf pixabay.com oben rechts „Beitreten“ wählen und ein kostenloses Konto anlegen.</string>
+    <string name="search_key_step2">Angemeldet pixabay.com/api/docs öffnen. Bei „key“ steht dein Schlüssel. Ihn kopieren.</string>
+    <string name="search_key_step3">Am PC die Adresse rechts öffnen (Upload-Portal).</string>
+    <string name="search_key_step4">Unten bei „Web-Suche“ den Schlüssel einfügen und „Speichern“ klicken.</string>
+    <string name="search_key_note">Der Schlüssel bleibt nur auf diesem Fernseher. Sobald er gespeichert ist, erscheint hier die Suche.</string>
+    <string name="search_key_waiting">Wartet auf den Schlüssel …</string>
+
+    <string name="add_url_title">Per Web-Adresse hinzufügen</string>
+    <string name="add_url_hint">Die Adresse muss direkt auf ein Video oder Bild zeigen, z. B. https://…/meer.mp4. Der Fernseher lädt die Datei dann selbst herunter.</string>
+    <string name="add_url_placeholder">Web-Adresse eingeben</string>
+    <string name="add_url_go">Herunterladen</string>
+    <string name="add_url_phone">Bequemer: Die Adresse am Handy im Upload-Portal unter „Von Web-Adresse laden“ einfügen.</string>
+    <string name="add_downloads">Downloads</string>
+    <string name="add_clear">Liste leeren</string>
+    <string name="add_done">„%1$s“ ist in deinen Medien</string>
+    <string name="add_progress">%1$d %% von %2$s</string>
+
+    <string name="dl_bad_url">Das ist keine gültige Web-Adresse.</string>
+    <string name="dl_no_network">Keine Verbindung zum Internet.</string>
+    <string name="dl_not_found">Unter dieser Adresse gibt es keine Datei.</string>
+    <string name="dl_unsupported">Kein Video oder Bild, das TVWall abspielen kann. Die Adresse muss direkt auf die Datei zeigen, nicht auf eine Webseite.</string>
+    <string name="dl_no_space">Der Speicher des Fernsehers ist voll.</string>
+    <string name="dl_failed">Download fehlgeschlagen.</string>
+
+    <string name="settings_screensaver">Bildschirmschoner einrichten</string>
+    <string name="settings_screensaver_desc">Status, Test und Einrichtung des Bildschirmschoners.</string>
 </resources>

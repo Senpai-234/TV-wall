@@ -12,7 +12,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 /**
- * The screensaver: plays the whole library (or the sample loop if it is empty) with the
+ * The screensaver: plays the chosen playlist (or all media, or the sample loop) with the
  * same engine and settings as the player. Any key on the remote ends it (non-interactive).
  *
  * A DreamService is no Activity, so it provides the lifecycle that Compose needs itself.
@@ -41,8 +41,7 @@ class TvWallDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
 
         val app = application as TvWallApp
         val settings = app.settings.values.value
-        val files = app.library.items.value.map { it.file }
-        val playlist = if (settings.dreamShuffle) files.shuffled() else files
+        val playlist = app.screensaverFiles()
         // Nothing playable: end the screensaver, the system then continues as usual.
         val e = WallEngine(this, settings, playlist, endless = true, onDone = ::finish)
         engine = e

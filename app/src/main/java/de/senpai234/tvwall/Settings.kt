@@ -27,6 +27,8 @@ data class Settings(
     val warmthPercent: Int = 50,
     /** Screensaver plays the library in random order (off: in library order). */
     val dreamShuffle: Boolean = true,
+    /** Playlist the screensaver shows; [PlaylistStore.ALL] means all media. */
+    val dreamPlaylist: String = PlaylistStore.ALL,
 ) {
     companion object {
         // The values each setting can take; the settings screen steps through them.
@@ -63,6 +65,7 @@ class SettingsStore(context: Context) {
             .putBoolean(WARM_ON, s.warm)
             .putInt(WARMTH, s.warmthPercent)
             .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
+            .putString(DREAM_PLAYLIST, s.dreamPlaylist)
             .apply()
         _values.value = s
     }
@@ -87,6 +90,7 @@ class SettingsStore(context: Context) {
             warm = prefs.getBoolean(WARM_ON, warmth > 0 && prefs.contains(WARMTH)),
             warmthPercent = if (warmth > 0) warmth else d.warmthPercent,
             dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
+            dreamPlaylist = prefs.getString(DREAM_PLAYLIST, d.dreamPlaylist) ?: d.dreamPlaylist,
         )
     }
 
@@ -104,5 +108,6 @@ class SettingsStore(context: Context) {
         const val WARM_ON = "warm"
         const val WARMTH = "warmth_percent"
         const val DREAM_SHUFFLE = "dream_shuffle"
+        const val DREAM_PLAYLIST = "dream_playlist"
     }
 }

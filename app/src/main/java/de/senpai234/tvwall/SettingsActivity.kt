@@ -1,5 +1,6 @@
 package de.senpai234.tvwall
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -81,6 +82,17 @@ private fun SettingsScreen(s: Settings, update: ((Settings) -> Settings) -> Unit
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {
+                item {
+                    // Moved here from the start screen, which now only has the side menu.
+                    val context = LocalContext.current
+                    ListItem(
+                        selected = false,
+                        onClick = { context.startActivity(Intent(context, ScreensaverActivity::class.java)) },
+                        headlineContent = { Text(stringResource(R.string.settings_screensaver)) },
+                        supportingContent = { Text(stringResource(R.string.settings_screensaver_desc)) },
+                        trailingContent = { Text("›", style = MaterialTheme.typography.titleMedium) },
+                    )
+                }
                 group(
                     title = R.string.settings_theme,
                     description = R.string.settings_theme_desc,

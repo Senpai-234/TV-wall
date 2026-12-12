@@ -34,6 +34,8 @@
   summary { cursor: pointer; font-weight: 600; }
   ol li { margin: 8px 0; }
   .cmd { display: flex; gap: 6px; margin: 6px 0; }
+  .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .row input { flex: 1; min-width: 220px; font: inherit; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
   .cmd input { flex: 1; font: 14px ui-monospace, Consolas, monospace; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 </style>
 </head>
@@ -51,9 +53,36 @@
   <div id="uploads"></div>
   <div id="msg"></div>
 
+  <h2>Von Web-Adresse laden</h2>
+  <div class="muted">Adresse eines Videos oder Bildes einfügen, z. B. https://…/meer.mp4. Der Fernseher lädt die Datei dann selbst herunter.
+    Die Adresse muss direkt auf die Datei zeigen, nicht auf eine Webseite.</div>
+  <form class="row" id="fetchForm">
+    <input id="fetchUrl" type="url" placeholder="https://…" autocomplete="off" required>
+    <button class="primary" type="submit">Auf den Fernseher laden</button>
+  </form>
+  <div id="downloads"></div>
+
   <h2>Auf dem Fernseher <span class="muted" id="count"></span></h2>
   <ul id="list"></ul>
   <p class="muted" id="empty" hidden>Noch keine Medien.</p>
+
+  <!-- Pixabay key for the TV's web search. Stays on the TV, is never shown again. -->
+  <details id="keyBox">
+    <summary>Web-Suche: Pixabay-Schlüssel <span class="muted" id="keyState"></span></summary>
+    <p class="muted">Die Suche am Fernseher nutzt Pixabay. Dafür brauchst du einen kostenlosen Schlüssel:</p>
+    <ol>
+      <li>Auf <a href="https://pixabay.com" target="_blank" rel="noopener">pixabay.com</a> oben rechts „Beitreten“ wählen und ein kostenloses Konto anlegen.</li>
+      <li>Angemeldet <a href="https://pixabay.com/api/docs/#api_search_images" target="_blank" rel="noopener">pixabay.com/api/docs</a> öffnen.
+        Unter „Parameters“ steht bei <b>key</b> dein Schlüssel. Ihn kopieren.</li>
+      <li>Hier einfügen und „Speichern“ klicken. Der Fernseher prüft ihn kurz bei Pixabay.</li>
+    </ol>
+    <form class="row" id="keyForm">
+      <input id="keyInput" placeholder="Pixabay-API-Schlüssel" autocomplete="off" spellcheck="false">
+      <button class="primary" type="submit">Speichern</button>
+      <button type="button" id="keyClear" hidden>Schlüssel entfernen</button>
+    </form>
+    <div id="keyMsg"></div>
+  </details>
 
   <!-- Same steps as on the TV's screensaver screen, here with copy buttons. -->
   <details>
@@ -242,7 +271,78 @@ drop.addEventListener("drop", (e) => enqueue(e.dataTransfer.files));
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => { if (e.target !== drop && !drop.contains(e.target)) { e.preventDefault(); enqueue(e.dataTransfer.files); } });
 
+// Downloads by web address: the TV fetches the file itself, this page only shows the progress.
+let dlTimer = null;
+$("fetchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = $("fetchUrl").value.trim();
+  if (!url) return;
+  try {
+    await api("POST", "/api/fetch?url=" + encodeURIComponent(url));
+    $("fetchUrl").value = "";
+    pollDownloads();
+  } catch (err) { say(err.message, "err"); }
+});
+
+async function pollDownloads() {
+  clearTimeout(dlTimer);
+  let data;
+  try { data = await api("GET", "/api/downloads"); } catch (e) { return; }
+  const box = $("downloads");
+  box.innerHTML = "";
+  let running = false;
+  data.downloads.slice().reverse().forEach((d) => {
+    const row = document.createElement("div");
+    row.className = "up";
+    const name = document.createElement("span");
+    name.className = "name"; name.textContent = d.name;
+    const state = document.createElement("span");
+    if (d.state === "running") {
+      running = true;
+      state.className = "muted";
+      state.textContent = d.total > 0 ? Math.round(d.bytes / d.total * 100) + " % von " + size(d.total) : "lädt … " + size(Math.max(d.bytes, 1));
+    } else if (d.state === "done") {
+      state.className = "ok"; state.textContent = "fertig";
+    } else {
+      state.className = "err"; state.textContent = d.error;
+    }
+    row.append(name, state);
+    box.append(row);
+  });
+  if (running) dlTimer = setTimeout(pollDownloads, 1500);
+  else load();
+}
+
+async function loadKey() {
+  try {
+    const k = await api("GET", "/api/search-key");
+    $("keyState").textContent = k.set ? "✓ eingerichtet" : "(noch nicht eingerichtet)";
+    $("keyClear").hidden = !k.set;
+    if (!k.set) $("keyBox").open = true;
+  } catch (e) { /* the file list shows the connection error already */ }
+}
+$("keyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const key = $("keyInput").value.trim();
+  if (!key) return;
+  $("keyMsg").textContent = "Wird geprüft …"; $("keyMsg").className = "muted";
+  try {
+    await api("POST", "/api/search-key", key);
+    $("keyInput").value = "";
+    $("keyMsg").textContent = "Gespeichert ✓ Am Fernseher kannst du jetzt über die Lupe suchen.";
+    $("keyMsg").className = "ok";
+  } catch (err) { $("keyMsg").textContent = err.message; $("keyMsg").className = "err"; }
+  loadKey();
+});
+$("keyClear").addEventListener("click", async () => {
+  if (!confirm("Schlüssel vom Fernseher entfernen? Die Web-Suche ist dann aus.")) return;
+  try { await api("POST", "/api/search-key", ""); } catch (err) { $("keyMsg").textContent = err.message; }
+  loadKey();
+});
+
 load();
+loadKey();
+pollDownloads();
 </script>
 </body>
 </html>

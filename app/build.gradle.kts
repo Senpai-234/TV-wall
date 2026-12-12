@@ -50,12 +50,18 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.tv.material)
+    // Icons of the side menu (search, add, settings, list).
+    implementation(libs.androidx.compose.material.icons.core)
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
 
     // Images (slideshow, thumbnails on the TV).
     implementation(libs.coil.compose)
+    // Search result previews come from the internet.
+    implementation(libs.coil.network.okhttp)
+    // Web search (Pixabay API) and downloads by URL.
+    implementation(libs.okhttp)
     // LAN upload portal: tiny embedded HTTP server and the QR code for its address.
     implementation(libs.nanohttpd)
     implementation(libs.zxing.core)

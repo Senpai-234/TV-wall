@@ -5,9 +5,10 @@ Projektbeschreibung und Planung: [CLAUDE.md](CLAUDE.md).
 
 ## Stand
 
-Grundgerüst: Startseite mit Fernbedienungs-Navigation und ein Vollbild-Player, der einen
-mitgelieferten Beispiel-Loop (10 s, 720p, H.264, stumm) nahtlos wiederholt.
-Medienbibliothek und Upload-Portal folgen.
+- Startseite mit Seitenmenü (nur Symbole): Playlists, Web-Suche, eigene Dateien hinzufügen, Einstellungen.
+- Vollbild-Player mit nahtloser Video-Schleife und Diashow, mehrere Playlists.
+- Upload-Portal im WLAN (Adresse und QR-Code am Fernseher), auch Laden per Web-Adresse.
+- Web-Suche nach Hintergründen im 16:9-Format über Pixabay: [docs/web-search.md](docs/web-search.md).
 
 ## Bildschirmschoner
 
