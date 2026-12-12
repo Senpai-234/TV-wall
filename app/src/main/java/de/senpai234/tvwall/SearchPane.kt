@@ -59,7 +59,8 @@ fun SearchPane(app: TvWallApp) {
     val scope = rememberCoroutineScope()
 
     var query by rememberSaveable { mutableStateOf("") }
-    var kind by rememberSaveable { mutableStateOf(WebSearch.Kind.VIDEOS) }
+    // Without a Pixabay key only Wikimedia works, so start there.
+    var kind by rememberSaveable { mutableStateOf(if (hasKey) WebSearch.Kind.VIDEOS else WebSearch.Kind.PHOTOS_WIKI) }
     val results = remember { mutableStateListOf<SearchResult>() }
     var page by remember { mutableStateOf(0) }
     var hasMore by remember { mutableStateOf(false) }
@@ -70,15 +71,23 @@ fun SearchPane(app: TvWallApp) {
     fun load(next: Boolean) {
         val q = query.trim()
         if (q.isEmpty() || loading) return
+        if (kind.source == WebSearch.Source.PIXABAY && !hasKey) {
+            results.clear()
+            return
+        }
         val p = if (next) page + 1 else 1
         loading = true
         error = null
         scope.launch {
             try {
                 val r = withContext(Dispatchers.IO) { app.webSearch.search(q, kind, p) }
-                if (!next) results.clear()
-                // Pages can overlap when Pixabay's ranking changes in between.
-                results.addAll(r.results.filter { new -> results.none { it.id == new.id && it.isVideo == new.isVideo } })
+                val old = if (next) results.toList() else emptyList()
+                // Pages can overlap when the ranking changes in between.
+                val new = r.results.filter { n -> old.none { it.id == n.id && it.source == n.source && it.isVideo == n.isVideo } }
+                // Exact hits of all pages first, similar ones after (stable sort keeps the ranking).
+                val merged = (old + new).sortedByDescending { it.exact }
+                results.clear()
+                results.addAll(merged)
                 page = p
                 hasMore = r.hasMore
                 searched = q
@@ -88,11 +97,6 @@ fun SearchPane(app: TvWallApp) {
                 loading = false
             }
         }
-    }
-
-    if (!hasKey) {
-        KeyHelp(portal)
-        return
     }
 
     Column {
@@ -112,37 +116,57 @@ fun SearchPane(app: TvWallApp) {
             KindButton(stringResource(R.string.search_images), kind == WebSearch.Kind.IMAGES) {
                 if (kind != WebSearch.Kind.IMAGES) { kind = WebSearch.Kind.IMAGES; load(false) }
             }
+            KindButton(stringResource(R.string.search_wiki), kind == WebSearch.Kind.PHOTOS_WIKI) {
+                if (kind != WebSearch.Kind.PHOTOS_WIKI) { kind = WebSearch.Kind.PHOTOS_WIKI; load(false) }
+            }
         }
         Spacer(Modifier.height(8.dp))
-        // Pixabay asks to show where the results come from.
-        Hint(stringResource(R.string.search_source))
+        // Both sources ask to show where the results come from.
+        Hint(stringResource(if (kind.source == WebSearch.Source.PIXABAY) R.string.search_source else R.string.search_source_wiki))
         Spacer(Modifier.height(10.dp))
 
-        when {
-            error != null -> Hint(stringResource(searchErrorRes(error!!)))
-            loading && results.isEmpty() -> Hint(stringResource(R.string.search_loading))
-            searched.isEmpty() -> Hint(stringResource(R.string.search_intro))
-            results.isEmpty() -> Hint(stringResource(R.string.search_nothing, searched))
-        }
-
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 200.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 16.dp),
-        ) {
-            items(results, key = { (if (it.isVideo) "v" else "i") + it.id }) { r ->
-                val inLibrary = library.any { it.name == r.fileName }
-                ResultCard(r, inLibrary, downloads[r.downloadUrl]) {
-                    if (inLibrary) context.startActivity(PlayerActivity.playOne(context, r.fileName))
-                    else app.downloader.start(r.downloadUrl, r.fileName)
-                }
+        if (kind.source == WebSearch.Source.PIXABAY && !hasKey) {
+            KeyHelp(portal)
+        } else {
+            when {
+                error != null -> Hint(stringResource(searchErrorRes(error!!)))
+                loading && results.isEmpty() -> Hint(stringResource(R.string.search_loading))
+                searched.isEmpty() -> Hint(stringResource(R.string.search_intro))
+                results.isEmpty() -> Hint(stringResource(R.string.search_nothing, searched))
             }
-            if (hasMore && results.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Box(contentAlignment = Alignment.Center) {
-                        OutlinedButton(onClick = { load(true) }, enabled = !loading) {
-                            OneLine(stringResource(if (loading) R.string.search_loading else R.string.search_more))
+
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 200.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                val exact = results.filter { it.exact }
+                val similar = results.filter { !it.exact }
+                val card: @Composable (SearchResult) -> Unit = { r ->
+                    val inLibrary = library.any { it.name == r.fileName }
+                    ResultCard(r, inLibrary, downloads[r.downloadUrl]) {
+                        if (inLibrary) context.startActivity(PlayerActivity.playOne(context, r.fileName))
+                        else app.downloader.start(r.downloadUrl, r.fileName)
+                    }
+                }
+                items(exact, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }
+                if (similar.isNotEmpty()) {
+                    // Pixabay also returns loosely related hits; say clearly that these are only similar.
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Hint(
+                            stringResource(if (exact.isEmpty()) R.string.search_only_similar else R.string.search_similar, searched),
+                            Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
+                items(similar, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }
+                if (hasMore && results.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(contentAlignment = Alignment.Center) {
+                            OutlinedButton(onClick = { load(true) }, enabled = !loading) {
+                                OneLine(stringResource(if (loading) R.string.search_loading else R.string.search_more))
+                            }
                         }
                     }
                 }
@@ -181,9 +205,10 @@ private fun ResultCard(r: SearchResult, inLibrary: Boolean, state: Downloader.St
         }
         Text(
             listOfNotNull(
-                r.tags.split(',').firstOrNull()?.trim()?.takeIf { it.isNotEmpty() },
+                r.topic.takeIf { it.isNotEmpty() },
                 r.bytes.takeIf { it > 0 }?.let { formatBytes(it) },
                 r.user.takeIf { it.isNotBlank() },
+                r.license.takeIf { it.isNotBlank() },
             ).joinToString(" · "),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -212,8 +237,6 @@ private fun KeyHelp(portal: TvWallApp.PortalState) {
                     Text("${i + 1}.  " + stringResource(res), style = MaterialTheme.typography.bodyMedium)
                 }
             Hint(stringResource(R.string.search_key_note))
-            // Something focusable, so the D-pad can enter this section at all.
-            Button(onClick = {}) { OneLine(stringResource(R.string.search_key_waiting)) }
         }
         PortalPanel(portal, modifier = Modifier.width(260.dp))
     }
