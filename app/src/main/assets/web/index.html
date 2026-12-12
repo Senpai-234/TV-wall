@@ -11,6 +11,7 @@
   main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
   h1 { font-size: 1.6rem; margin: 0 0 4px; }
   h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+  h3 { font-size: 1rem; margin: 18px 0 4px; }
   .muted { color: var(--muted); }
   #drop { margin-top: 18px; border: 2px dashed var(--line); border-radius: 14px; padding: 28px 16px; text-align: center; background: var(--card); }
   #drop.over { border-color: var(--accent); }
@@ -66,22 +67,37 @@
   <ul id="list"></ul>
   <p class="muted" id="empty" hidden>Noch keine Medien.</p>
 
-  <!-- Pixabay key for the TV's web search. Stays on the TV, is never shown again. -->
+  <!-- Keys for the TV's web search. They stay on the TV and are never shown again. -->
   <details id="keyBox">
-    <summary>Web-Suche: Pixabay-Schlüssel <span class="muted" id="keyState"></span></summary>
-    <p class="muted">Die Suche am Fernseher nutzt Pixabay. Dafür brauchst du einen kostenlosen Schlüssel:</p>
+    <summary>Web-Suche: Schlüssel <span class="muted" id="keyState"></span></summary>
+    <p class="muted">Die Suche am Fernseher klappt sofort mit Wikimedia und NASA. Für viel mehr Videos gibt es zwei
+      kostenlose Schlüssel. Pixabay lohnt sich am meisten, Coverr ist optional.</p>
+    <h3>Pixabay <span class="muted" data-state="pixabay"></span></h3>
     <ol>
       <li>Auf <a href="https://pixabay.com" target="_blank" rel="noopener">pixabay.com</a> oben rechts „Beitreten“ wählen und ein kostenloses Konto anlegen.</li>
       <li>Angemeldet <a href="https://pixabay.com/api/docs/#api_search_images" target="_blank" rel="noopener">pixabay.com/api/docs</a> öffnen.
         Unter „Parameters“ steht bei <b>key</b> dein Schlüssel. Ihn kopieren.</li>
-      <li>Hier einfügen und „Speichern“ klicken. Der Fernseher prüft ihn kurz bei Pixabay.</li>
+      <li>Hier einfügen und „Speichern“ klicken.</li>
     </ol>
-    <form class="row" id="keyForm">
-      <input id="keyInput" placeholder="Pixabay-API-Schlüssel" autocomplete="off" spellcheck="false">
+    <form class="row keyForm" data-provider="pixabay">
+      <input placeholder="Pixabay-API-Schlüssel" autocomplete="off" spellcheck="false">
       <button class="primary" type="submit">Speichern</button>
-      <button type="button" id="keyClear" hidden>Schlüssel entfernen</button>
+      <button type="button" class="keyClear" hidden>Schlüssel entfernen</button>
     </form>
-    <div id="keyMsg"></div>
+    <div class="keyMsg" data-provider="pixabay"></div>
+    <h3>Coverr (optional, schöne Video-Loops) <span class="muted" data-state="coverr"></span></h3>
+    <ol>
+      <li>Auf <a href="https://coverr.co" target="_blank" rel="noopener">coverr.co</a> ein kostenloses Konto anlegen.</li>
+      <li><a href="https://coverr.co/developers" target="_blank" rel="noopener">coverr.co/developers</a> öffnen, eine App anlegen
+        (Name z. B. „TVWall“). Der API-Schlüssel erscheint sofort. Ihn kopieren.</li>
+      <li>Hier einfügen und „Speichern“ klicken. Kostenlos sind 50 Suchen pro Stunde.</li>
+    </ol>
+    <form class="row keyForm" data-provider="coverr">
+      <input placeholder="Coverr-API-Schlüssel" autocomplete="off" spellcheck="false">
+      <button class="primary" type="submit">Speichern</button>
+      <button type="button" class="keyClear" hidden>Schlüssel entfernen</button>
+    </form>
+    <div class="keyMsg" data-provider="coverr"></div>
   </details>
 
   <!-- Same steps as on the TV's screensaver screen, here with copy buttons. -->
@@ -313,31 +329,44 @@ async function pollDownloads() {
   else load();
 }
 
+const providers = ["pixabay", "coverr"];
+const names = { pixabay: "Pixabay", coverr: "Coverr" };
+function keyMsg(p, text, cls) { const m = document.querySelector('.keyMsg[data-provider="' + p + '"]'); m.textContent = text; m.className = "keyMsg " + (cls || ""); }
+
 async function loadKey() {
-  try {
-    const k = await api("GET", "/api/search-key");
-    $("keyState").textContent = k.set ? "✓ eingerichtet" : "(noch nicht eingerichtet)";
-    $("keyClear").hidden = !k.set;
-    if (!k.set) $("keyBox").open = true;
-  } catch (e) { /* the file list shows the connection error already */ }
+  let anySet = false;
+  for (const p of providers) {
+    try {
+      const k = await api("GET", "/api/search-key?provider=" + p);
+      document.querySelector('[data-state="' + p + '"]').textContent = k.set ? "✓ eingerichtet" : "(nicht eingerichtet)";
+      document.querySelector('.keyForm[data-provider="' + p + '"] .keyClear').hidden = !k.set;
+      if (k.set && p === "pixabay") anySet = true;
+    } catch (e) { /* the file list shows the connection error already */ }
+  }
+  $("keyState").textContent = anySet ? "✓" : "";
+  if (!anySet) $("keyBox").open = true;
 }
-$("keyForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const key = $("keyInput").value.trim();
-  if (!key) return;
-  $("keyMsg").textContent = "Wird geprüft …"; $("keyMsg").className = "muted";
-  try {
-    await api("POST", "/api/search-key", key);
-    $("keyInput").value = "";
-    $("keyMsg").textContent = "Gespeichert ✓ Am Fernseher kannst du jetzt über die Lupe suchen.";
-    $("keyMsg").className = "ok";
-  } catch (err) { $("keyMsg").textContent = err.message; $("keyMsg").className = "err"; }
-  loadKey();
-});
-$("keyClear").addEventListener("click", async () => {
-  if (!confirm("Schlüssel vom Fernseher entfernen? Die Web-Suche ist dann aus.")) return;
-  try { await api("POST", "/api/search-key", ""); } catch (err) { $("keyMsg").textContent = err.message; }
-  loadKey();
+document.querySelectorAll(".keyForm").forEach((form) => {
+  const p = form.dataset.provider;
+  const input = form.querySelector("input");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const key = input.value.trim();
+    if (!key) return;
+    keyMsg(p, "Wird geprüft …", "muted");
+    try {
+      await api("POST", "/api/search-key?provider=" + p, key);
+      input.value = "";
+      keyMsg(p, "Gespeichert ✓ Am Fernseher sucht die Lupe jetzt auch bei " + names[p] + ".", "ok");
+    } catch (err) { keyMsg(p, err.message, "err"); }
+    loadKey();
+  });
+  form.querySelector(".keyClear").addEventListener("click", async () => {
+    if (!confirm(names[p] + "-Schlüssel vom Fernseher entfernen?")) return;
+    try { await api("POST", "/api/search-key?provider=" + p, ""); keyMsg(p, "Entfernt.", "muted"); }
+    catch (err) { keyMsg(p, err.message, "err"); }
+    loadKey();
+  });
 });
 
 load();

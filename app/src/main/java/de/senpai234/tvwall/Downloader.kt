@@ -45,26 +45,34 @@ class Downloader(private val http: OkHttpClient, private val library: MediaLibra
     val states: StateFlow<Map<String, State>> = _states.asStateFlow()
 
     /**
-     * Starts a download unless the same URL is already running.
+     * Starts a download unless the same one is already running.
      * @param fileName name in the library; null takes it from the server or the URL.
+     * @param key what the progress is listed under (default: the URL); search results use
+     *   their own address here, also when the real file address is looked up first.
      */
-    fun start(url: String, fileName: String? = null) {
+    fun start(url: String, fileName: String? = null, key: String = url.trim()) {
         val u = url.trim()
-        if (_states.value[u] is State.Running) return
+        if (_states.value[key] is State.Running && _states.value[key] != PREPARING) return
         val parsed = u.toHttpUrlOrNull()
         if (parsed == null) {
-            set(u, State.Failed(u, Reason.BAD_URL))
+            set(key, State.Failed(fileName ?: u, Reason.BAD_URL))
             return
         }
         val label = fileName ?: parsed.pathSegments.lastOrNull { it.isNotBlank() } ?: parsed.host
-        set(u, State.Running(label, 0, -1))
-        scope.launch { slots.withPermit { run(u, fileName, label) } }
+        set(key, State.Running(label, 0, -1))
+        scope.launch { slots.withPermit { run(u, fileName, label, key) } }
     }
+
+    /** Shows a download as started while its real address is still being looked up. */
+    fun preparing(key: String) = set(key, PREPARING)
+
+    /** The lookup before the download failed. */
+    fun failed(key: String, label: String, reason: Reason) = set(key, State.Failed(label, reason))
 
     /** Removes finished and failed entries from the list. */
     fun clearFinished() = _states.update { m -> m.filterValues { it is State.Running } }
 
-    private fun run(url: String, fileName: String?, label: String) {
+    private fun run(url: String, fileName: String?, label: String, key: String) {
         val result: State = try {
             http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
                 if (resp.code == 404 || resp.code == 410) return@use State.Failed(label, Reason.NOT_FOUND)
@@ -76,7 +84,7 @@ class Downloader(private val http: OkHttpClient, private val library: MediaLibra
                     body.contentType()?.let { "${it.type}/${it.subtype}" },
                 ) ?: return@use State.Failed(label, Reason.UNSUPPORTED)
                 val total = body.contentLength()
-                val counting = Counting(body.byteStream()) { read -> set(url, State.Running(label, read, total)) }
+                val counting = Counting(body.byteStream()) { read -> set(key, State.Running(label, read, total)) }
                 State.Done(library.save(name, total, counting))
             }
         } catch (e: MediaLibrary.LibraryException) {
@@ -88,7 +96,7 @@ class Downloader(private val http: OkHttpClient, private val library: MediaLibra
         } catch (e: IllegalArgumentException) {
             State.Failed(label, Reason.BAD_URL)
         }
-        set(url, result)
+        set(key, result)
     }
 
     private fun set(key: String, state: State) = _states.update { it - key + (key to state) }
@@ -108,6 +116,8 @@ class Downloader(private val http: OkHttpClient, private val library: MediaLibra
     }
 
     companion object {
+        private val PREPARING = State.Running("", 0, -1)
+
         /** Keeps a known extension, otherwise derives one from the content type; null = not media. */
         fun withExtension(name: String, contentType: String?): String? {
             if (MediaLibrary.typeOf(name) != null) return name

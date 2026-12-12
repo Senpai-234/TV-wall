@@ -59,8 +59,8 @@ fun SearchPane(app: TvWallApp) {
     val scope = rememberCoroutineScope()
 
     var query by rememberSaveable { mutableStateOf("") }
-    // Without a Pixabay key only Wikimedia works, so start there.
-    var kind by rememberSaveable { mutableStateOf(if (hasKey) WebSearch.Kind.VIDEOS else WebSearch.Kind.PHOTOS_WIKI) }
+    var tab by rememberSaveable { mutableStateOf(WebSearch.Tab.ALL) }
+    var failed by remember { mutableStateOf<Set<WebSearch.Source>>(emptySet()) }
     val results = remember { mutableStateListOf<SearchResult>() }
     var page by remember { mutableStateOf(0) }
     var hasMore by remember { mutableStateOf(false) }
@@ -71,16 +71,12 @@ fun SearchPane(app: TvWallApp) {
     fun load(next: Boolean) {
         val q = query.trim()
         if (q.isEmpty() || loading) return
-        if (kind.source == WebSearch.Source.PIXABAY && !hasKey) {
-            results.clear()
-            return
-        }
         val p = if (next) page + 1 else 1
         loading = true
         error = null
         scope.launch {
             try {
-                val r = withContext(Dispatchers.IO) { app.webSearch.search(q, kind, p) }
+                val r = withContext(Dispatchers.IO) { app.webSearch.search(q, tab, p) }
                 val old = if (next) results.toList() else emptyList()
                 // Pages can overlap when the ranking changes in between.
                 val new = r.results.filter { n -> old.none { it.id == n.id && it.source == n.source && it.isVideo == n.isVideo } }
@@ -90,6 +86,7 @@ fun SearchPane(app: TvWallApp) {
                 results.addAll(merged)
                 page = p
                 hasMore = r.hasMore
+                failed = r.failed
                 searched = q
             } catch (e: WebSearch.SearchException) {
                 error = e.reason
@@ -110,22 +107,26 @@ fun SearchPane(app: TvWallApp) {
             )
             Button(onClick = { load(false) }) { OneLine(stringResource(R.string.search_go)) }
             Spacer(Modifier.width(12.dp))
-            KindButton(stringResource(R.string.search_videos), kind == WebSearch.Kind.VIDEOS) {
-                if (kind != WebSearch.Kind.VIDEOS) { kind = WebSearch.Kind.VIDEOS; load(false) }
-            }
-            KindButton(stringResource(R.string.search_images), kind == WebSearch.Kind.IMAGES) {
-                if (kind != WebSearch.Kind.IMAGES) { kind = WebSearch.Kind.IMAGES; load(false) }
-            }
-            KindButton(stringResource(R.string.search_wiki), kind == WebSearch.Kind.PHOTOS_WIKI) {
-                if (kind != WebSearch.Kind.PHOTOS_WIKI) { kind = WebSearch.Kind.PHOTOS_WIKI; load(false) }
+            // Every tab asks all sources; there is no filter by provider.
+            listOf(
+                WebSearch.Tab.ALL to R.string.search_tab_all,
+                WebSearch.Tab.VIDEOS to R.string.search_tab_videos,
+                WebSearch.Tab.IMAGES to R.string.search_tab_images,
+            ).forEach { (t, label) ->
+                KindButton(stringResource(label), tab == t) {
+                    if (tab != t) { tab = t; load(false) }
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
         // Both sources ask to show where the results come from.
-        Hint(stringResource(if (kind.source == WebSearch.Source.PIXABAY) R.string.search_source else R.string.search_source_wiki))
+        Hint(stringResource(R.string.search_sources))
+        if (searched.isNotEmpty() && !hasKey) Hint(stringResource(R.string.search_no_key_hint))
+        failed.forEach { Hint(stringResource(R.string.search_source_failed, it.label)) }
         Spacer(Modifier.height(10.dp))
 
-        if (kind.source == WebSearch.Source.PIXABAY && !hasKey) {
+        if (!hasKey && searched.isEmpty() && !loading) {
+            // Before the first search: explain the optional Pixabay key (Wikimedia works without).
             KeyHelp(portal)
         } else {
             when {
@@ -146,8 +147,24 @@ fun SearchPane(app: TvWallApp) {
                 val card: @Composable (SearchResult) -> Unit = { r ->
                     val inLibrary = library.any { it.name == r.fileName }
                     ResultCard(r, inLibrary, downloads[r.downloadUrl]) {
-                        if (inLibrary) context.startActivity(PlayerActivity.playOne(context, r.fileName))
-                        else app.downloader.start(r.downloadUrl, r.fileName)
+                        when {
+                            inLibrary -> context.startActivity(PlayerActivity.playOne(context, r.fileName))
+                            downloads[r.downloadUrl] is Downloader.State.Running -> Unit // already on its way
+                            else -> {
+                                // Some sources need a lookup or a report first (NASA, Coverr).
+                                app.downloader.preparing(r.downloadUrl)
+                                scope.launch {
+                                    try {
+                                        val url = withContext(Dispatchers.IO) { app.webSearch.prepareDownload(r) }
+                                        app.downloader.start(url, r.fileName, key = r.downloadUrl)
+                                    } catch (e: WebSearch.SearchException) {
+                                        val reason = if (e.reason == WebSearch.Reason.NO_NETWORK) Downloader.Reason.NO_NETWORK
+                                        else Downloader.Reason.FAILED
+                                        app.downloader.failed(r.downloadUrl, r.fileName, reason)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 items(exact, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }
@@ -198,7 +215,7 @@ private fun ResultCard(r: SearchResult, inLibrary: Boolean, state: Downloader.St
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            if (r.isVideo) Badge("▶ " + duration(r.seconds), Modifier.align(Alignment.BottomStart))
+            if (r.isVideo) Badge(if (r.seconds > 0) "▶ " + duration(r.seconds) else "▶", Modifier.align(Alignment.BottomStart))
             if (badge != null) Badge(badge, Modifier.align(Alignment.TopEnd))
         }
         Text(

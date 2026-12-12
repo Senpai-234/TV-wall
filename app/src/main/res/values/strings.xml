@@ -135,12 +135,9 @@
 
     <string name="search_placeholder">Suchbegriff, z. B. Mercedes</string>
     <string name="search_go">Suchen</string>
-    <string name="search_videos">Videos</string>
-    <string name="search_images">Bilder</string>
-    <string name="search_source">Videos und Bilder von Pixabay (pixabay.com). Es werden nur Treffer im Querformat gezeigt, die auf den Fernseher passen.</string>
     <string name="search_intro">Gib oben einen Suchbegriff ein. OK auf einen Treffer lädt ihn in deine Medien, danach spielt OK ihn ab.</string>
     <string name="search_loading">Suche läuft …</string>
-    <string name="search_nothing">Zu „%1$s“ gibt es keine passenden Treffer. Versuch ein anderes Wort oder „Fotos (Wikimedia)“.</string>
+    <string name="search_nothing">Zu „%1$s“ gibt es keine passenden Treffer. Versuch ein anderes Wort, auch auf Englisch.</string>
     <string name="search_more">Mehr laden</string>
     <string name="search_in_library">✓ In deinen Medien</string>
     <string name="search_downloading">lädt …</string>
@@ -149,13 +146,13 @@
     <string name="search_err_network">Keine Verbindung zum Internet. Prüfe das WLAN des Fernsehers.</string>
     <string name="search_err_limit">Zu viele Suchen in kurzer Zeit. Bitte eine Minute warten.</string>
     <string name="search_err_failed">Pixabay hat nicht geantwortet. Bitte später nochmal versuchen.</string>
-    <string name="search_key_title">Web-Suche einrichten (einmalig)</string>
-    <string name="search_key_intro">Die Suche nutzt Pixabay. Dafür brauchst du einen kostenlosen Schlüssel. Das geht am einfachsten am PC:</string>
+    <string name="search_key_title">Mehr Treffer mit Pixabay (optional)</string>
+    <string name="search_key_intro">Die Suche geht sofort mit Wikimedia und NASA. Für viel mehr Videos brauchst du zusätzlich einen kostenlosen Pixabay-Schlüssel (optional auch Coverr). Das geht am einfachsten am PC:</string>
     <string name="search_key_step1">Auf pixabay.com oben rechts „Beitreten“ wählen und ein kostenloses Konto anlegen.</string>
     <string name="search_key_step2">Angemeldet pixabay.com/api/docs öffnen. Bei „key“ steht dein Schlüssel. Ihn kopieren.</string>
     <string name="search_key_step3">Am PC die Adresse rechts öffnen (Upload-Portal).</string>
-    <string name="search_key_step4">Unten bei „Web-Suche“ den Schlüssel einfügen und „Speichern“ klicken.</string>
-    <string name="search_key_note">Der Schlüssel bleibt nur auf diesem Fernseher. Sobald er gespeichert ist, erscheint hier die Suche.</string>
+    <string name="search_key_step4">Unten bei „Web-Suche: Schlüssel“ den Schlüssel einfügen und „Speichern“ klicken.</string>
+    <string name="search_key_note">Der Schlüssel bleibt nur auf diesem Fernseher. Du kannst auch gleich oben suchen, dann ohne Pixabay.</string>
 
     <string name="add_url_title">Per Web-Adresse hinzufügen</string>
     <string name="add_url_hint">Die Adresse muss direkt auf ein Video oder Bild zeigen, z. B. https://…/meer.mp4. Der Fernseher lädt die Datei dann selbst herunter.</string>
@@ -185,9 +182,12 @@
     <string name="ssp_hint_picked">OK auf eine Vorschau nimmt die Datei auf (✓) oder heraus. Die Zahl ist die Reihenfolge, wenn „Der Reihe nach“ eingestellt ist.</string>
     <string name="ssp_empty_list">Diese Playlist ist leer. Dann zeigt der Bildschirmschoner alle Medien.</string>
     <string name="ssp_empty_library">Noch keine Medien. Dann zeigt der Bildschirmschoner den Beispiel-Loop.</string>
-
-    <string name="search_wiki">Fotos (Wikimedia)</string>
-    <string name="search_source_wiki">Fotos von Wikimedia Commons (commons.wikimedia.org), frei lizenziert. Fotograf und Lizenz stehen unter jedem Foto. Hier gibt es viel mehr Marken, Autos und Orte als bei Pixabay. Kein Schlüssel nötig.</string>
     <string name="search_similar">Ähnliche Treffer, bei denen „%1$s“ nicht in der Beschreibung steht:</string>
-    <string name="search_only_similar">Keine genauen Treffer für „%1$s“. Pixabay zeigt stattdessen ähnliche Inhalte. Tipp: Probier „Fotos (Wikimedia)“.</string>
+    <string name="search_only_similar">Keine genauen Treffer für „%1$s“. Hier sind ähnliche Inhalte.</string>
+    <string name="search_tab_all">Alle Ergebnisse</string>
+    <string name="search_tab_videos">Videos</string>
+    <string name="search_tab_images">Bilder</string>
+    <string name="search_sources">Videos und Bilder von Pixabay, Wikimedia Commons, NASA und Coverr. Nur Querformat, passend für den Fernseher. Fotograf oder Quelle und Lizenz stehen unter jedem Treffer.</string>
+    <string name="search_no_key_hint">Ohne Pixabay-Schlüssel fehlen die meisten Videos. Den kostenlosen Schlüssel (und optional einen für Coverr) trägst du im Upload-Portal ein.</string>
+    <string name="search_source_failed">%1$s war gerade nicht erreichbar, es fehlen dessen Treffer.</string>
 </resources>
