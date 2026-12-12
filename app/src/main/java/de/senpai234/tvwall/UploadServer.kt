@@ -1,6 +1,5 @@
 package de.senpai234.tvwall
 
-import android.content.res.AssetManager
 import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoHTTPD.IHTTPSession
 import fi.iki.elonen.NanoHTTPD.Method
@@ -22,16 +21,19 @@ import java.net.InetAddress
  *   POST /api/rename?from=…&to=…
  *   POST /api/delete?name=…
  *   POST /api/order                 body: file names, one per line
+ *   POST /api/fetch?url=…            the TV downloads the file itself (web address from the phone)
+ *   GET  /api/downloads             progress of the TV's downloads
+ *   GET  /api/search-key            {"set": true|false}
+ *   POST /api/search-key            body: Pixabay API key (checked, then stored); empty clears it
  *
  * The upload uses the raw body instead of multipart/form-data: the file is then written to
  * disk exactly as it arrives, without NanoHTTPD's temp-file copy, which matters for large
  * 4K videos on the TV's small storage.
  */
-class UploadServer(
-    port: Int,
-    private val library: MediaLibrary,
-    private val assets: AssetManager,
-) : NanoHTTPD(port) {
+class UploadServer(port: Int, private val app: TvWallApp) : NanoHTTPD(port) {
+
+    private val library = app.library
+    private val assets = app.assets
 
     override fun serve(session: IHTTPSession): Response {
         // Only answer devices in the local network (private, link-local and loopback addresses).
@@ -63,6 +65,14 @@ class UploadServer(
                     library.reorder(readText(session).lines().filter { it.isNotBlank() })
                     json(JSONObject().put("ok", true))
                 }
+                method == Method.POST && uri == "/api/fetch" -> {
+                    app.downloader.start(param(session, "url"))
+                    json(JSONObject().put("ok", true))
+                }
+                method == Method.GET && uri == "/api/downloads" -> downloads()
+                method == Method.GET && uri == "/api/search-key" ->
+                    json(JSONObject().put("set", app.webSearch.hasKey.value))
+                method == Method.POST && uri == "/api/search-key" -> searchKey(readText(session))
                 else -> text(Response.Status.NOT_FOUND, "Nicht gefunden.")
             }
         } catch (e: MediaLibrary.LibraryException) {
@@ -110,6 +120,50 @@ class UploadServer(
         require(length > 0) { "Die Datei ist leer." }
         val saved = library.save(name, length, session.inputStream)
         return json(JSONObject().put("name", saved))
+    }
+
+    private fun downloads(): Response {
+        val arr = JSONArray()
+        app.downloader.states.value.forEach { (url, st) ->
+            val o = JSONObject().put("url", url)
+            when (st) {
+                is Downloader.State.Running -> o.put("state", "running").put("name", st.label)
+                    .put("bytes", st.bytes).put("total", st.total)
+                is Downloader.State.Done -> o.put("state", "done").put("name", st.name)
+                is Downloader.State.Failed -> o.put("state", "failed").put("name", st.label)
+                    .put("error", downloadError(st.reason))
+            }
+            arr.put(o)
+        }
+        return json(JSONObject().put("downloads", arr))
+    }
+
+    private fun downloadError(r: Downloader.Reason) = when (r) {
+        Downloader.Reason.BAD_URL -> "Das ist keine gültige Web-Adresse (http:// oder https://)."
+        Downloader.Reason.NO_NETWORK -> "Der Fernseher kommt nicht ins Internet."
+        Downloader.Reason.NOT_FOUND -> "Unter dieser Adresse gibt es keine Datei."
+        Downloader.Reason.UNSUPPORTED -> "Das ist kein Video oder Bild, das TVWall abspielen kann. Tipp: Die Adresse muss direkt auf die Datei zeigen (z. B. …/film.mp4), nicht auf eine Webseite."
+        Downloader.Reason.NO_SPACE -> "Der Speicher des Fernsehers ist voll."
+        Downloader.Reason.FAILED -> "Der Download ist fehlgeschlagen."
+    }
+
+    private fun searchKey(body: String): Response {
+        if (body.isBlank()) {
+            app.webSearch.clearKey()
+            return json(JSONObject().put("set", false))
+        }
+        return try {
+            app.webSearch.setKey(body)
+            json(JSONObject().put("set", true))
+        } catch (e: WebSearch.SearchException) {
+            val msg = when (e.reason) {
+                WebSearch.Reason.BAD_KEY -> "Pixabay kennt diesen Schlüssel nicht. Bitte genau den API-Schlüssel von pixabay.com/api/docs kopieren."
+                WebSearch.Reason.NO_NETWORK -> "Der Fernseher kommt nicht ins Internet, der Schlüssel konnte nicht geprüft werden."
+                WebSearch.Reason.LIMIT -> "Pixabay meldet zu viele Anfragen. Bitte in einer Minute nochmal."
+                else -> "Pixabay hat nicht geantwortet. Bitte später nochmal."
+            }
+            text(Response.Status.BAD_REQUEST, msg)
+        }
     }
 
     private fun readText(session: IHTTPSession): String {

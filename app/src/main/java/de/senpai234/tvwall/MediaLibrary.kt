@@ -36,6 +36,9 @@ class MediaLibrary(context: Context) {
     private val orderFile = File(context.filesDir, "library_order.txt")
     private val thumbDir = File(context.cacheDir, "thumbs").apply { mkdirs() }
 
+    /** Told about renames and deletions, so playlists can follow. */
+    @Volatile var onRenamed: ((from: String, to: String) -> Unit)? = null
+
     private val _items = MutableStateFlow<List<MediaFile>>(emptyList())
     val items: StateFlow<List<MediaFile>> = _items.asStateFlow()
 
@@ -63,6 +66,8 @@ class MediaLibrary(context: Context) {
     /**
      * Streams [input] into the library under a cleaned-up version of [requestedName].
      * Writes to a temporary file first, so an interrupted upload never shows up as a broken file.
+     * [length] below 0 means unknown (downloads without size): then it reads until the end and
+     * checks the free space along the way.
      * Returns the final file name (may get a " (2)" suffix if the name is taken).
      */
     fun save(requestedName: String, length: Long, input: InputStream): String {
@@ -76,12 +81,27 @@ class MediaLibrary(context: Context) {
         try {
             part.outputStream().buffered(BUFFER).use { out ->
                 val buf = ByteArray(BUFFER)
-                var remaining = length
-                while (remaining > 0) {
-                    val n = input.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
-                    if (n < 0) throw IOException("Upload abgebrochen")
-                    out.write(buf, 0, n)
-                    remaining -= n
+                if (length >= 0) {
+                    var remaining = length
+                    while (remaining > 0) {
+                        val n = input.read(buf, 0, minOf(buf.size.toLong(), remaining).toInt())
+                        if (n < 0) throw IOException("Upload abgebrochen")
+                        out.write(buf, 0, n)
+                        remaining -= n
+                    }
+                } else {
+                    var written = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        written += n
+                        // Every 16 MB: stop before the TV's storage is completely full.
+                        if (written % (16L * 1024 * 1024) < n && freeBytes < SPACE_RESERVE) {
+                            throw LibraryException(Reason.NO_SPACE, clean)
+                        }
+                    }
+                    if (written == 0L) throw IOException("Die Datei ist leer.")
                 }
             }
             synchronized(this) {
@@ -114,6 +134,7 @@ class MediaLibrary(context: Context) {
         thumbFile(from).delete()
         writeOrder(readOrder().map { if (it == from) newName else it })
         refresh()
+        onRenamed?.invoke(from, newName)
         return newName
     }
 

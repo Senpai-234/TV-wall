@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_subtitle">Animated backgrounds for your TV · Version %1$s</string>
-    <string name="home_play_all">Play all</string>
     <string name="home_play_shuffle">Shuffle</string>
     <string name="home_play_sample">Sample loop</string>
-    <string name="home_library_title">Your media (%1$d)</string>
-    <string name="home_library_empty">No media yet. Upload videos or pictures using the address on the right, or scan the QR code with your phone.</string>
     <string name="home_type_video">Video</string>
     <string name="home_type_image">Picture</string>
 
@@ -51,8 +48,6 @@
     <string name="settings_warmth_desc">Tints the picture warmer and reduces blue light.</string>
     <string name="settings_strength">Strength</string>
 
-    <string name="home_screensaver">Screensaver</string>
-
     <string name="dream_label">TVWall</string>
     <string name="ss_title">Screensaver</string>
     <string name="ss_intro">When you do not press anything for a while, TVWall starts by itself and shows your media. Any key on the remote ends the screensaver.</string>
@@ -65,7 +60,7 @@
     <string name="ss_test">▶  Test now</string>
     <string name="ss_test_desc">Shows right away what the screensaver looks like. Back ends the test.</string>
     <string name="ss_order">Order</string>
-    <string name="ss_order_desc">The screensaver shows all your media, the sample loop if there is none. All other settings apply as in playback.</string>
+    <string name="ss_order_desc">The screensaver shows the playlist you chose for it (otherwise all media, or the sample loop if there is none). All other settings apply as in playback.</string>
     <string name="ss_order_shuffle">Shuffle</string>
     <string name="ss_order_list">In order</string>
     <string name="ss_setup">Set up</string>
@@ -117,4 +112,68 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
+
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_search">Web search</string>
+    <string name="nav_add">Add your own files</string>
+
+    <string name="pl_all">All media (%1$d)</string>
+    <string name="pl_new">New playlist</string>
+    <string name="pl_default_name">Playlist</string>
+    <string name="pl_play">Play</string>
+    <string name="pl_pick">Choose media</string>
+    <string name="pl_pick_hint">OK on a picture or video adds it to the playlist (✓) or removes it. Finish with the button above.</string>
+    <string name="pl_done">Done</string>
+    <string name="pl_rename">Rename</string>
+    <string name="pl_delete">Delete playlist</string>
+    <string name="pl_delete_confirm">Really delete? Press OK again</string>
+    <string name="pl_set_dream">Use as screensaver</string>
+    <string name="pl_is_dream">✓ Used as screensaver</string>
+    <string name="pl_library_empty">No media yet. The plus icon on the left adds files from your phone or by web address, the magnifier finds backgrounds on the internet.</string>
+    <string name="pl_list_empty">This playlist is still empty. Choose “Choose media” above.</string>
+
+    <string name="search_placeholder">Search word, e.g. Mercedes</string>
+    <string name="search_go">Search</string>
+    <string name="search_videos">Videos</string>
+    <string name="search_images">Pictures</string>
+    <string name="search_source">Videos and pictures from Pixabay (pixabay.com). Only landscape results that fit the TV are shown.</string>
+    <string name="search_intro">Enter a search word above. OK on a result downloads it to your media, then OK plays it.</string>
+    <string name="search_loading">Searching …</string>
+    <string name="search_nothing">No fitting results for “%1$s”. Try another word.</string>
+    <string name="search_more">Load more</string>
+    <string name="search_in_library">✓ In your media</string>
+    <string name="search_downloading">downloading …</string>
+    <string name="search_failed">Failed, OK tries again</string>
+    <string name="search_err_key">Pixabay rejects the key. Enter it again in the upload portal.</string>
+    <string name="search_err_network">No internet connection. Check the TV\'s Wi-Fi.</string>
+    <string name="search_err_limit">Too many searches in a short time. Please wait a minute.</string>
+    <string name="search_err_failed">Pixabay did not answer. Please try again later.</string>
+    <string name="search_key_title">Set up web search (once)</string>
+    <string name="search_key_intro">The search uses Pixabay and needs a free key. Easiest on a PC:</string>
+    <string name="search_key_step1">On pixabay.com choose “Join” at the top right and create a free account.</string>
+    <string name="search_key_step2">Signed in, open pixabay.com/api/docs. Your key is shown at “key”. Copy it.</string>
+    <string name="search_key_step3">Open the address on the right on your PC (upload portal).</string>
+    <string name="search_key_step4">Paste the key under “Web search” at the bottom and click “Save”.</string>
+    <string name="search_key_note">The key stays on this TV only. Once it is saved, the search appears here.</string>
+    <string name="search_key_waiting">Waiting for the key …</string>
+
+    <string name="add_url_title">Add by web address</string>
+    <string name="add_url_hint">The address must point directly to a video or picture, e.g. https://…/sea.mp4. The TV then downloads the file itself.</string>
+    <string name="add_url_placeholder">Enter web address</string>
+    <string name="add_url_go">Download</string>
+    <string name="add_url_phone">Easier: paste the address on your phone in the upload portal under “Load from web address”.</string>
+    <string name="add_downloads">Downloads</string>
+    <string name="add_clear">Clear list</string>
+    <string name="add_done">“%1$s” is in your media</string>
+    <string name="add_progress">%1$d %% of %2$s</string>
+
+    <string name="dl_bad_url">That is not a valid web address.</string>
+    <string name="dl_no_network">No internet connection.</string>
+    <string name="dl_not_found">There is no file at this address.</string>
+    <string name="dl_unsupported">Not a video or picture TVWall can play. The address must point directly to the file, not to a web page.</string>
+    <string name="dl_no_space">The TV\'s storage is full.</string>
+    <string name="dl_failed">Download failed.</string>
+
+    <string name="settings_screensaver">Set up screensaver</string>
+    <string name="settings_screensaver_desc">Status, test and setup of the screensaver.</string>
 </resources>
