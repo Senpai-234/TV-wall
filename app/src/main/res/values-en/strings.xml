@@ -145,12 +145,12 @@
     <string name="search_err_limit">Too many searches in a short time. Please wait a minute.</string>
     <string name="search_err_failed">Pixabay did not answer. Please try again later.</string>
     <string name="search_key_title">More results with Pixabay (optional)</string>
-    <string name="search_key_intro">Search works right away with Wikimedia. For many more videos add a free Pixabay key. Easiest on a PC:</string>
+    <string name="search_key_intro">Search works right away with Wikimedia and NASA. For many more videos add a free Pixabay key (optionally Coverr too). Easiest on a PC:</string>
     <string name="search_key_step1">On pixabay.com choose “Join” at the top right and create a free account.</string>
     <string name="search_key_step2">Signed in, open pixabay.com/api/docs. Your key is shown at “key”. Copy it.</string>
     <string name="search_key_step3">Open the address on the right on your PC (upload portal).</string>
-    <string name="search_key_step4">Paste the key under “Web search” at the bottom and click “Save”.</string>
-    <string name="search_key_note">The key stays on this TV only. Once it is saved, the search appears here.</string>
+    <string name="search_key_step4">Paste the key under “Web search: keys” at the bottom and click “Save”.</string>
+    <string name="search_key_note">The key stays on this TV only. You can also search right away above, then without Pixabay.</string>
 
     <string name="add_url_title">Add by web address</string>
     <string name="add_url_hint">The address must point directly to a video or picture, e.g. https://…/sea.mp4. The TV then downloads the file itself.</string>
@@ -185,8 +185,7 @@
     <string name="search_tab_all">All results</string>
     <string name="search_tab_videos">Videos</string>
     <string name="search_tab_images">Pictures</string>
-    <string name="search_sources">Videos and pictures from Pixabay (pixabay.com) and Wikimedia Commons (commons.wikimedia.org). Landscape only, to fit the TV. Wikimedia hits show author and licence.</string>
-    <string name="search_no_key_hint">Without a Pixabay key all results come from Wikimedia. The free key adds many more videos (set up in the upload portal).</string>
-    <string name="search_pixabay_failed">Pixabay could not be reached just now; its results are missing.</string>
-    <string name="search_wiki_failed">Wikimedia could not be reached just now; its results are missing.</string>
+    <string name="search_sources">Videos and pictures from Pixabay, Wikimedia Commons, NASA and Coverr. Landscape only, to fit the TV. Author or source and licence are shown with each hit.</string>
+    <string name="search_no_key_hint">Without a Pixabay key most videos are missing. Enter the free key (and optionally one for Coverr) in the upload portal.</string>
+    <string name="search_source_failed">%1$s could not be reached just now; its results are missing.</string>
 </resources>

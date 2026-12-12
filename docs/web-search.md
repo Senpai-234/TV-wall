@@ -28,8 +28,12 @@ Der Schlüssel bleibt nur auf dem Fernseher. Er steckt nicht in der APK und nich
 - **Alle Ergebnisse**: Videos und Bilder aus allen Quellen gemischt.
 - **Videos** / **Bilder**: nur Videos bzw. nur Bilder, ebenfalls aus allen Quellen.
 
-Ohne Pixabay-Schlüssel kommen alle Treffer von Wikimedia. Pexels ist bewusst nicht dabei:
-Die API-Regeln von Pexels verbieten Wallpaper-Apps.
+Quellen: Pixabay (mit Schlüssel), Wikimedia Commons, NASA (Weltraum und Erde, gemeinfrei, ohne Schlüssel)
+und Coverr (kurze Video-Loops, optional mit eigenem kostenlosem Schlüssel, 50 Suchen pro Stunde).
+Pexels und Unsplash sind bewusst nicht dabei: Ihre API-Regeln verbieten Wallpaper-Apps.
+
+Coverr-Schlüssel: kostenloses Konto auf coverr.co, dann unter coverr.co/developers eine App anlegen
+und den Schlüssel im Upload-Portal unter „Web-Suche: Schlüssel“ eintragen.
 
 ## Welche Quelle wofür
 

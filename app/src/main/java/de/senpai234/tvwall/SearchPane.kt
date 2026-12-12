@@ -122,8 +122,7 @@ fun SearchPane(app: TvWallApp) {
         // Both sources ask to show where the results come from.
         Hint(stringResource(R.string.search_sources))
         if (searched.isNotEmpty() && !hasKey) Hint(stringResource(R.string.search_no_key_hint))
-        if (WebSearch.Source.PIXABAY in failed) Hint(stringResource(R.string.search_pixabay_failed))
-        if (WebSearch.Source.WIKIMEDIA in failed) Hint(stringResource(R.string.search_wiki_failed))
+        failed.forEach { Hint(stringResource(R.string.search_source_failed, it.label)) }
         Spacer(Modifier.height(10.dp))
 
         if (!hasKey && searched.isEmpty() && !loading) {
@@ -148,8 +147,24 @@ fun SearchPane(app: TvWallApp) {
                 val card: @Composable (SearchResult) -> Unit = { r ->
                     val inLibrary = library.any { it.name == r.fileName }
                     ResultCard(r, inLibrary, downloads[r.downloadUrl]) {
-                        if (inLibrary) context.startActivity(PlayerActivity.playOne(context, r.fileName))
-                        else app.downloader.start(r.downloadUrl, r.fileName)
+                        when {
+                            inLibrary -> context.startActivity(PlayerActivity.playOne(context, r.fileName))
+                            downloads[r.downloadUrl] is Downloader.State.Running -> Unit // already on its way
+                            else -> {
+                                // Some sources need a lookup or a report first (NASA, Coverr).
+                                app.downloader.preparing(r.downloadUrl)
+                                scope.launch {
+                                    try {
+                                        val url = withContext(Dispatchers.IO) { app.webSearch.prepareDownload(r) }
+                                        app.downloader.start(url, r.fileName, key = r.downloadUrl)
+                                    } catch (e: WebSearch.SearchException) {
+                                        val reason = if (e.reason == WebSearch.Reason.NO_NETWORK) Downloader.Reason.NO_NETWORK
+                                        else Downloader.Reason.FAILED
+                                        app.downloader.failed(r.downloadUrl, r.fileName, reason)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 items(exact, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }

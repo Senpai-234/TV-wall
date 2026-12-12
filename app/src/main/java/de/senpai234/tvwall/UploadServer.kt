@@ -23,8 +23,8 @@ import java.net.InetAddress
  *   POST /api/order                 body: file names, one per line
  *   POST /api/fetch?url=…            the TV downloads the file itself (web address from the phone)
  *   GET  /api/downloads             progress of the TV's downloads
- *   GET  /api/search-key            {"set": true|false}
- *   POST /api/search-key            body: Pixabay API key (checked, then stored); empty clears it
+ *   GET  /api/search-key?provider=… {"set": true|false}  (provider: pixabay or coverr)
+ *   POST /api/search-key?provider=… body: API key (checked, then stored); empty clears it
  *
  * The upload uses the raw body instead of multipart/form-data: the file is then written to
  * disk exactly as it arrives, without NanoHTTPD's temp-file copy, which matters for large
@@ -71,8 +71,8 @@ class UploadServer(port: Int, private val app: TvWallApp) : NanoHTTPD(port) {
                 }
                 method == Method.GET && uri == "/api/downloads" -> downloads()
                 method == Method.GET && uri == "/api/search-key" ->
-                    json(JSONObject().put("set", app.webSearch.hasKey.value))
-                method == Method.POST && uri == "/api/search-key" -> searchKey(readText(session))
+                    json(JSONObject().put("set", app.webSearch.hasKey(provider(session))))
+                method == Method.POST && uri == "/api/search-key" -> searchKey(provider(session), readText(session))
                 else -> text(Response.Status.NOT_FOUND, "Nicht gefunden.")
             }
         } catch (e: MediaLibrary.LibraryException) {
@@ -147,20 +147,25 @@ class UploadServer(port: Int, private val app: TvWallApp) : NanoHTTPD(port) {
         Downloader.Reason.FAILED -> "Der Download ist fehlgeschlagen."
     }
 
-    private fun searchKey(body: String): Response {
+    /** Which provider's key a request is about; Pixabay if not given (older portal pages). */
+    private fun provider(session: IHTTPSession) =
+        if (session.parameters["provider"]?.firstOrNull() == "coverr") WebSearch.Provider.COVERR else WebSearch.Provider.PIXABAY
+
+    private fun searchKey(p: WebSearch.Provider, body: String): Response {
         if (body.isBlank()) {
-            app.webSearch.clearKey()
+            app.webSearch.clearKey(p)
             return json(JSONObject().put("set", false))
         }
+        val name = if (p == WebSearch.Provider.COVERR) "Coverr" else "Pixabay"
         return try {
-            app.webSearch.setKey(body)
+            app.webSearch.setKey(p, body)
             json(JSONObject().put("set", true))
         } catch (e: WebSearch.SearchException) {
             val msg = when (e.reason) {
-                WebSearch.Reason.BAD_KEY -> "Pixabay kennt diesen Schlüssel nicht. Bitte genau den API-Schlüssel von pixabay.com/api/docs kopieren."
+                WebSearch.Reason.BAD_KEY -> "$name kennt diesen Schlüssel nicht. Bitte den API-Schlüssel genau so kopieren, wie er dort steht."
                 WebSearch.Reason.NO_NETWORK -> "Der Fernseher kommt nicht ins Internet, der Schlüssel konnte nicht geprüft werden."
-                WebSearch.Reason.LIMIT -> "Pixabay meldet zu viele Anfragen. Bitte in einer Minute nochmal."
-                else -> "Pixabay hat nicht geantwortet. Bitte später nochmal."
+                WebSearch.Reason.LIMIT -> "$name meldet zu viele Anfragen. Bitte später nochmal."
+                else -> "$name hat nicht geantwortet. Bitte später nochmal."
             }
             text(Response.Status.BAD_REQUEST, msg)
         }
