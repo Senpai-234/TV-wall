@@ -61,7 +61,6 @@
     <string name="ss_test">▶  Jetzt testen</string>
     <string name="ss_test_desc">Zeigt sofort, wie der Bildschirmschoner aussieht. Zurück beendet den Test.</string>
     <string name="ss_order">Reihenfolge</string>
-    <string name="ss_order_desc">Der Bildschirmschoner zeigt die Playlist, die du dafür gewählt hast (sonst alle Medien, ohne Medien den Beispiel-Loop). Die übrigen Einstellungen gelten wie beim Abspielen.</string>
     <string name="ss_order_shuffle">Zufällig</string>
     <string name="ss_order_list">Der Reihe nach</string>
     <string name="ss_setup">Einrichten</string>
@@ -178,4 +177,13 @@
 
     <string name="settings_screensaver">Bildschirmschoner einrichten</string>
     <string name="settings_screensaver_desc">Status, Test und Einrichtung des Bildschirmschoners.</string>
+
+    <string name="ss_content">Inhalt: %1$s</string>
+    <string name="ss_content_desc">Wähle eine Playlist oder einzelne Dateien, mit Vorschau. Reihenfolge: %1$s.</string>
+    <string name="ssp_title">Was zeigt der Bildschirmschoner?</string>
+    <string name="ssp_picked">Eigene Auswahl (%1$d)</string>
+    <string name="ssp_hint">So sieht die Auswahl aus. OK auf eine Vorschau spielt die Datei ab.</string>
+    <string name="ssp_hint_picked">OK auf eine Vorschau nimmt die Datei auf (✓) oder heraus. Die Zahl ist die Reihenfolge, wenn „Der Reihe nach“ eingestellt ist.</string>
+    <string name="ssp_empty_list">Diese Playlist ist leer. Dann zeigt der Bildschirmschoner alle Medien.</string>
+    <string name="ssp_empty_library">Noch keine Medien. Dann zeigt der Bildschirmschoner den Beispiel-Loop.</string>
 </resources>

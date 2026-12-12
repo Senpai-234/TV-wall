@@ -1,9 +1,16 @@
 package de.senpai234.tvwall
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.luminance
+import android.widget.FrameLayout
+import android.widget.EditText
+import android.view.inputmethod.EditorInfo
+import android.view.WindowManager
+import android.text.InputType
+import android.content.Context
+import android.app.AlertDialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,27 +20,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -124,8 +120,10 @@ fun Hint(text: String, modifier: Modifier = Modifier) = Text(
 )
 
 /**
- * Text input for the remote. Shown as a button; OK opens the on-screen keyboard, the keyboard's
- * search/go key calls [onSubmit]. This way moving the focus over it never pops up the keyboard.
+ * Text input for the remote: a button that opens a small system dialog with a text field and
+ * the on-screen keyboard. The dialog is a classic Android view in its own window, so the focus
+ * on this screen never moves while typing (a Compose text field lost the focus to the side
+ * menu on Fire TV). The keyboard's search/go key or OK in the dialog calls [onSubmit].
  */
 @Composable
 fun TextEntry(
@@ -137,65 +135,64 @@ fun TextEntry(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Search,
 ) {
-    var editing by remember { mutableStateOf(false) }
-    var wasEditing by remember { mutableStateOf(false) }
-    var fieldFocused by remember { mutableStateOf(false) }
-    val buttonFocus = remember { FocusRequester() }
-    val fieldFocus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-
-    var returnFocus by remember { mutableStateOf(false) }
-
-    fun stop(focusButton: Boolean = true) {
-        returnFocus = focusButton
-        editing = false
-        fieldFocused = false
-        keyboard?.hide()
+    val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    OutlinedButton(
+        onClick = {
+            showTextDialog(context, dark, value, placeholder, keyboardType == KeyboardType.Uri, imeAction) {
+                onValueChange(it)
+                onSubmit()
+            }
+        },
+        modifier = modifier,
+    ) {
+        OneLine("✎  " + value.ifBlank { placeholder })
     }
+}
 
-    BackHandler(enabled = editing) { stop() }
-
-    if (editing) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-            keyboardActions = KeyboardActions(
-                onSearch = { stop(); onSubmit() },
-                onGo = { stop(); onSubmit() },
-                onDone = { stop(); onSubmit() },
-            ),
-            modifier = modifier
-                .focusRequester(fieldFocus)
-                .onFocusChanged {
-                    if (it.isFocused) fieldFocused = true
-                    else if (fieldFocused) stop(focusButton = false) // focus moved away with the D-pad
-                }
-                .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(24.dp))
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-        )
-    } else {
-        OutlinedButton(
-            onClick = { editing = true },
-            modifier = modifier.focusRequester(buttonFocus),
-        ) {
-            OneLine("✎  " + value.ifBlank { placeholder })
+private fun showTextDialog(
+    context: Context,
+    dark: Boolean,
+    value: String,
+    title: String,
+    url: Boolean,
+    imeAction: ImeAction,
+    onDone: (String) -> Unit,
+) {
+    val pad = (20 * context.resources.displayMetrics.density).toInt()
+    val input = EditText(context).apply {
+        setText(value)
+        setSelection(value.length)
+        setSingleLine(true)
+        inputType = InputType.TYPE_CLASS_TEXT or
+            if (url) InputType.TYPE_TEXT_VARIATION_URI else InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        imeOptions = when (imeAction) {
+            ImeAction.Go -> EditorInfo.IME_ACTION_GO
+            ImeAction.Done -> EditorInfo.IME_ACTION_DONE
+            else -> EditorInfo.IME_ACTION_SEARCH
         }
     }
-
-    LaunchedEffect(editing) {
-        if (editing) {
-            wasEditing = true
-            fieldFocus.requestFocus()
-            keyboard?.show()
-        } else if (wasEditing && returnFocus) {
-            // Back on the button, so the D-pad continues from where the user was.
-            runCatching { buttonFocus.requestFocus() }
-        }
+    val box = FrameLayout(context).apply {
+        setPadding(pad, pad / 2, pad, 0)
+        addView(input)
     }
+    val dialog = AlertDialog.Builder(
+        context,
+        if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert,
+    )
+        .setTitle(title)
+        .setView(box)
+        .setPositiveButton(android.R.string.ok) { _, _ -> onDone(input.text.toString()) }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+    input.setOnEditorActionListener { _, _, _ ->
+        onDone(input.text.toString())
+        dialog.dismiss()
+        true
+    }
+    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+    dialog.show()
+    input.requestFocus()
 }
 
 /** Tells the user where to upload: address in big letters plus a QR code for the phone. */

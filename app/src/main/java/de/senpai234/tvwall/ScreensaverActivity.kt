@@ -1,6 +1,7 @@
 package de.senpai234.tvwall
 
 import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -56,7 +57,6 @@ class ScreensaverActivity : ComponentActivity() {
                     settings = s,
                     portal = portal,
                     onRefresh = { refresh++ },
-                    onToggleOrder = { app.settings.update { it.copy(dreamShuffle = !it.dreamShuffle) } },
                     onTest = { startActivity(PlayerActivity.playScreensaver(this)) },
                 )
             }
@@ -75,7 +75,6 @@ private fun ScreensaverScreen(
     settings: Settings,
     portal: TvWallApp.PortalState,
     onRefresh: () -> Unit,
-    onToggleOrder: () -> Unit,
     onTest: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -135,14 +134,21 @@ private fun ScreensaverScreen(
                     )
                 }
                 item { InfoItem(stringResource(R.string.ss_test), stringResource(R.string.ss_test_desc), onClick = onTest) }
-                group(
-                    title = R.string.ss_order,
-                    description = R.string.ss_order_desc,
-                    on = settings.dreamShuffle,
-                    onLabel = R.string.ss_order_shuffle,
-                    offLabel = R.string.ss_order_list,
-                    toggle = onToggleOrder,
-                )
+                item {
+                    val app = context.applicationContext as TvWallApp
+                    val lists by app.playlists.lists.collectAsState()
+                    val what = when (settings.dreamPlaylist) {
+                        Settings.DREAM_PICKED -> stringResource(R.string.ssp_picked, settings.dreamFiles.size)
+                        else -> lists.firstOrNull { it.id == settings.dreamPlaylist }?.name
+                            ?: stringResource(R.string.pl_all, app.library.items.value.size)
+                    }
+                    val order = stringResource(if (settings.dreamShuffle) R.string.ss_order_shuffle else R.string.ss_order_list)
+                    InfoItem(
+                        stringResource(R.string.ss_content, what),
+                        stringResource(R.string.ss_content_desc, order),
+                        onClick = { context.startActivity(Intent(context, ScreensaverPickActivity::class.java)) },
+                    )
+                }
 
                 heading(R.string.ss_setup)
                 if (canWrite) {
