@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
@@ -64,12 +66,14 @@ class MainActivity : ComponentActivity() {
                 val portal by app.portal.collectAsState()
                 HomeScreen(
                     version = version,
+                    darkMode = settings.darkMode,
                     items = items,
                     portal = portal,
                     thumbnail = { app.library.thumbnail(it) },
                     onPlayAll = { shuffle -> startActivity(PlayerActivity.playAll(this, shuffle)) },
                     onPlayOne = { startActivity(PlayerActivity.playOne(this, it.name)) },
                     onPlaySample = { startActivity(PlayerActivity.playSample(this)) },
+                    onToggleTheme = { app.settings.update { it.copy(darkMode = !it.darkMode) } },
                     onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
                 )
             }
@@ -80,12 +84,14 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun HomeScreen(
     version: String,
+    darkMode: Boolean,
     items: List<MediaFile>,
     portal: TvWallApp.PortalState,
     thumbnail: (String) -> File?,
     onPlayAll: (shuffle: Boolean) -> Unit,
     onPlayOne: (MediaFile) -> Unit,
     onPlaySample: () -> Unit,
+    onToggleTheme: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
@@ -93,69 +99,85 @@ private fun HomeScreen(
 
     Surface(modifier = Modifier.fillMaxSize()) {
         // TV overscan safe area: keep content away from the screen edges.
-        Row(
-            modifier = Modifier.padding(horizontal = 58.dp, vertical = 40.dp),
-            horizontalArrangement = Arrangement.spacedBy(40.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
-                Text(
-                    stringResource(R.string.home_subtitle, version),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(24.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (hasItems) {
-                        Button(onClick = { onPlayAll(false) }, modifier = Modifier.focusRequester(firstFocus)) {
-                            Text(stringResource(R.string.home_play_all))
-                        }
-                        Button(onClick = { onPlayAll(true) }) {
-                            Text(stringResource(R.string.home_play_shuffle))
-                        }
-                        OutlinedButton(onClick = onPlaySample) {
-                            Text(stringResource(R.string.home_play_sample))
-                        }
-                    } else {
-                        Button(onClick = onPlaySample, modifier = Modifier.focusRequester(firstFocus)) {
-                            Text(stringResource(R.string.home_play_sample))
-                        }
-                    }
-                    OutlinedButton(onClick = onSettings) {
-                        Text(stringResource(R.string.home_settings))
-                    }
-                }
-                Spacer(Modifier.height(24.dp))
-                if (hasItems) {
+        Column(modifier = Modifier.padding(horizontal = 58.dp, vertical = 32.dp)) {
+            // Header: name on the left, quick buttons for theme and settings on the right.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
                     Text(
-                        stringResource(R.string.home_library_title, items.size),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(4),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        items(items, key = { it.name }) { item ->
-                            MediaCard(item, thumbnail, onClick = { onPlayOne(item) })
-                        }
-                    }
-                } else {
-                    Text(
-                        stringResource(R.string.home_library_empty),
-                        style = MaterialTheme.typography.bodyLarge,
+                        stringResource(R.string.home_subtitle, version),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = onToggleTheme) {
+                        OneLine(stringResource(if (darkMode) R.string.home_theme_to_light else R.string.home_theme_to_dark))
+                    }
+                    OutlinedButton(onClick = onSettings) {
+                        OneLine("⚙  " + stringResource(R.string.home_settings))
+                    }
+                }
             }
-            PortalPanel(portal, modifier = Modifier.width(260.dp))
+            Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                // Left: play buttons and the library.
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (hasItems) {
+                            Button(onClick = { onPlayAll(false) }, modifier = Modifier.focusRequester(firstFocus)) {
+                                OneLine("▶  " + stringResource(R.string.home_play_all))
+                            }
+                            Button(onClick = { onPlayAll(true) }) {
+                                OneLine(stringResource(R.string.home_play_shuffle))
+                            }
+                            OutlinedButton(onClick = onPlaySample) {
+                                OneLine(stringResource(R.string.home_play_sample))
+                            }
+                        } else {
+                            Button(onClick = onPlaySample, modifier = Modifier.focusRequester(firstFocus)) {
+                                OneLine("▶  " + stringResource(R.string.home_play_sample))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    if (hasItems) {
+                        Text(
+                            stringResource(R.string.home_library_title, items.size),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 170.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp),
+                        ) {
+                            items(items, key = { it.name }) { item ->
+                                MediaCard(item, thumbnail, onClick = { onPlayOne(item) })
+                            }
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.home_library_empty),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                // Right: the upload portal in its own panel.
+                PortalPanel(portal, modifier = Modifier.width(240.dp))
+            }
         }
     }
 
     // Re-run when the buttons change (first upload), so focus never gets lost.
     LaunchedEffect(hasItems) { firstFocus.requestFocus() }
 }
+
+/** Button label that never wraps, whatever the language. */
+@Composable
+private fun OneLine(text: String) = Text(text, maxLines = 1, softWrap = false)
 
 @Composable
 private fun MediaCard(item: MediaFile, thumbnail: (String) -> File?, onClick: () -> Unit) {
@@ -196,19 +218,25 @@ private fun MediaCard(item: MediaFile, thumbnail: (String) -> File?, onClick: ()
 /** Tells the user where to upload: address in big letters plus a QR code for the phone. */
 @Composable
 private fun PortalPanel(portal: TvWallApp.PortalState, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(stringResource(R.string.portal_title), style = MaterialTheme.typography.titleLarge)
         when (portal) {
             is TvWallApp.PortalState.Ready -> {
-                Text(stringResource(R.string.portal_hint), style = MaterialTheme.typography.bodyMedium)
-                Text(portal.url, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.portal_hint), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                Text(portal.url, style = MaterialTheme.typography.titleSmall, maxLines = 1, color = MaterialTheme.colorScheme.primary)
                 val qr = remember(portal.url) { qrBitmap(portal.url).asImageBitmap() }
                 Image(
                     bitmap = qr,
                     contentDescription = stringResource(R.string.portal_qr),
                     filterQuality = FilterQuality.None, // keep the modules sharp when scaled up
                     modifier = Modifier
-                        .size(200.dp)
+                        .size(150.dp)
                         .background(Color.White, RoundedCornerShape(8.dp))
                         .padding(4.dp),
                 )
@@ -216,14 +244,15 @@ private fun PortalPanel(portal: TvWallApp.PortalState, modifier: Modifier = Modi
                     stringResource(R.string.portal_same_network),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
             }
             TvWallApp.PortalState.NoNetwork ->
-                Text(stringResource(R.string.portal_no_network), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.portal_no_network), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             TvWallApp.PortalState.Failed ->
-                Text(stringResource(R.string.portal_failed), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.portal_failed), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             TvWallApp.PortalState.Starting ->
-                Text(stringResource(R.string.portal_starting), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.portal_starting), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
 }
