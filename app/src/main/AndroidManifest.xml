@@ -39,8 +39,8 @@
              The icon lives in drawable, not mipmap: Fire TV has trouble with mipmap icons of
              sideloaded apps.
              For sideloaded apps Fire TV puts the launcher activity's icon in the middle of the
-             "Your Apps" tile on its grey tile colour. ic_tvwall_tile has a transparent background,
-             so the whole tile is one grey. Android TV uses the banner; the dark square icon stays
+             "Your Apps" tile, on a dark square of its own between grey side bars. ic_tvwall_tile has an
+             opaque grey background close to those bars. Android TV uses the banner; the dark square icon stays
              on the application for settings lists. -->
         <activity-alias
             android:name=".Home"
