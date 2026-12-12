@@ -17,18 +17,18 @@
         android:name=".TvWallApp"
         android:allowBackup="false"
         android:banner="@drawable/banner"
-        android:icon="@mipmap/ic_tvwall"
+        android:icon="@drawable/ic_tvwall"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.TVWall">
 
-        <!-- Icon and banner also on the launcher activity; the icon has a new resource name so
-             launchers that cached the old one (Fire TV keeps icons of sideloaded apps) reload it. -->
+        <!-- Icon and banner also on the launcher activity. The icon lives in drawable, not mipmap:
+             the Fire TV launcher has trouble with mipmap icons of sideloaded apps. -->
         <activity
             android:name=".MainActivity"
             android:banner="@drawable/banner"
             android:exported="true"
-            android:icon="@mipmap/ic_tvwall"
+            android:icon="@drawable/ic_tvwall"
             android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
