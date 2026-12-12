@@ -108,7 +108,7 @@ fun SearchPane(app: TvWallApp) {
                 onSubmit = { load(false) },
                 modifier = Modifier.widthIn(min = 260.dp, max = 420.dp),
             )
-            Button(onClick = { load(false) }, enabled = query.isNotBlank()) { OneLine(stringResource(R.string.search_go)) }
+            Button(onClick = { load(false) }) { OneLine(stringResource(R.string.search_go)) }
             Spacer(Modifier.width(12.dp))
             KindButton(stringResource(R.string.search_videos), kind == WebSearch.Kind.VIDEOS) {
                 if (kind != WebSearch.Kind.VIDEOS) { kind = WebSearch.Kind.VIDEOS; load(false) }
@@ -153,7 +153,7 @@ fun SearchPane(app: TvWallApp) {
                 items(exact, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }
                 if (similar.isNotEmpty()) {
                     // Pixabay also returns loosely related hits; say clearly that these are only similar.
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(key = "similar", span = { GridItemSpan(maxLineSpan) }) {
                         Hint(
                             stringResource(if (exact.isEmpty()) R.string.search_only_similar else R.string.search_similar, searched),
                             Modifier.padding(top = 8.dp),
@@ -162,9 +162,10 @@ fun SearchPane(app: TvWallApp) {
                 }
                 items(similar, key = { it.source.name + (if (it.isVideo) "v" else "i") + it.id }) { card(it) }
                 if (hasMore && results.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    // Fixed key: the button keeps the focus while new results appear above it.
+                    item(key = "more", span = { GridItemSpan(maxLineSpan) }) {
                         Box(contentAlignment = Alignment.Center) {
-                            OutlinedButton(onClick = { load(true) }, enabled = !loading) {
+                            OutlinedButton(onClick = { load(true) }) {
                                 OneLine(stringResource(if (loading) R.string.search_loading else R.string.search_more))
                             }
                         }
@@ -176,10 +177,7 @@ fun SearchPane(app: TvWallApp) {
 }
 
 @Composable
-private fun KindButton(text: String, selected: Boolean, onClick: () -> Unit) {
-    if (selected) Button(onClick = onClick) { OneLine(text) }
-    else OutlinedButton(onClick = onClick) { OneLine(text) }
-}
+private fun KindButton(text: String, selected: Boolean, onClick: () -> Unit) = SelectButton(text, selected, onClick)
 
 @Composable
 private fun ResultCard(r: SearchResult, inLibrary: Boolean, state: Downloader.State?, onClick: () -> Unit) {

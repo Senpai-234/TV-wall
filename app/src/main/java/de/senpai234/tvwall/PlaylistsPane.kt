@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,6 +46,9 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
     var picking by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val playFocus = remember { FocusRequester() }
+    val allFocus = remember { FocusRequester() }
+    var refocusAll by remember { mutableIntStateOf(0) }
+    LaunchedEffect(refocusAll) { if (refocusAll > 0) runCatching { allFocus.requestFocus() } }
 
     // The selected list was deleted (e.g. in another screen): fall back to all media.
     val selected = lists.firstOrNull { it.id == selectedId }
@@ -62,10 +66,11 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
     fun play(shuffle: Boolean) = context.startActivity(PlayerActivity.playList(context, selectedId, shuffle))
 
     Column {
-        // The lists, side by side.
+        // The lists, side by side. Every item has a key: when items before it come or go, the
+        // focused button stays the same object and keeps the focus.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-            item {
-                Chip(stringResource(R.string.pl_all, items.size), selected = isAll) {
+            item(key = "all") {
+                Chip(stringResource(R.string.pl_all, items.size), selected = isAll, Modifier.focusRequester(allFocus)) {
                     selectedId = PlaylistStore.ALL; picking = false; confirmDelete = false
                 }
             }
@@ -74,7 +79,7 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
                     selectedId = p.id; picking = false; confirmDelete = false
                 }
             }
-            item {
+            item(key = "new") {
                 OutlinedButton(onClick = {
                     selectedId = app.playlists.create(context.getString(R.string.pl_default_name))
                     // A new list starts empty: go straight to picking its files.
@@ -85,29 +90,28 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
         }
         Spacer(Modifier.height(12.dp))
 
-        // What can be done with the selected list.
+        // What can be done with the selected list. Buttons that change with OK (choose media /
+        // done, delete / really delete) stay the same button with another label.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-            if (picking) {
-                item {
-                    Button(onClick = { picking = false }, modifier = Modifier.focusRequester(playFocus)) {
-                        OneLine("✓  " + stringResource(R.string.pl_done))
-                    }
-                }
-            } else {
-                item {
+            if (!picking) {
+                item(key = "play") {
                     Button(
-                        onClick = { if (items.isEmpty()) context.startActivity(PlayerActivity.playSample(context)) else play(false) },
-                        enabled = items.isEmpty() || shown.isNotEmpty(),
+                        onClick = {
+                            when {
+                                items.isEmpty() -> context.startActivity(PlayerActivity.playSample(context))
+                                shown.isNotEmpty() -> play(false)
+                            }
+                        },
                         modifier = Modifier.focusRequester(playFocus),
                     ) {
                         OneLine("▶  " + stringResource(if (items.isEmpty()) R.string.home_play_sample else R.string.pl_play))
                     }
                 }
                 if (shown.size > 1) {
-                    item { Button(onClick = { play(true) }) { OneLine(stringResource(R.string.home_play_shuffle)) } }
+                    item(key = "shuffle") { Button(onClick = { play(true) }) { OneLine(stringResource(R.string.home_play_shuffle)) } }
                 }
                 if (items.isNotEmpty() && (isAll || shown.isNotEmpty())) {
-                    item {
+                    item(key = "dream") {
                         OutlinedButton(onClick = { app.settings.update { it.copy(dreamPlaylist = selectedId) } }) {
                             OneLine(stringResource(if (isDream) R.string.pl_is_dream else R.string.pl_set_dream))
                         }
@@ -115,12 +119,10 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
                 }
             }
             if (!isAll) {
-                if (!picking) {
-                    item {
-                        OutlinedButton(onClick = { picking = true }) { OneLine(stringResource(R.string.pl_pick)) }
-                    }
+                item(key = "pick") {
+                    SelectButton(stringResource(if (picking) R.string.pl_done else R.string.pl_pick), picking, onClick = { picking = !picking })
                 }
-                item {
+                item(key = "rename") {
                     TextEntry(
                         value = name,
                         onValueChange = { name = it },
@@ -130,13 +132,15 @@ fun PlaylistsPane(app: TvWallApp, settings: Settings, focusOnStart: Boolean, onS
                         modifier = Modifier.widthIn(min = 160.dp, max = 320.dp),
                     )
                 }
-                item {
+                item(key = "delete") {
                     OutlinedButton(onClick = {
                         if (confirmDelete) {
                             app.playlists.delete(selectedId)
                             if (isDream) app.settings.update { it.copy(dreamPlaylist = PlaylistStore.ALL) }
                             selectedId = PlaylistStore.ALL
                             confirmDelete = false
+                            // This button disappears with the list: continue on "All media".
+                            refocusAll++
                         } else {
                             confirmDelete = true
                         }
@@ -194,9 +198,5 @@ private fun MediaGrid(files: List<MediaFile>, card: @Composable (MediaFile) -> U
 
 /** A selectable list name: filled when selected. */
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
-    if (selected) Button(onClick = onClick) { OneLine(text) }
-    else OutlinedButton(onClick = onClick) {
-        Text(text, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurface)
-    }
-}
+private fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    SelectButton(text, selected, onClick, modifier)

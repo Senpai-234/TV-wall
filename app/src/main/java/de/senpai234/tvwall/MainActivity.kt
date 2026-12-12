@@ -31,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -46,8 +45,8 @@ import androidx.tv.material3.Text
 
 /**
  * Start screen: a slim icon menu on the left (playlists, web search, add files, settings)
- * and the chosen section next to it. Moving the focus onto an icon opens its section at once;
- * the settings icon opens the settings screen with OK.
+ * and the chosen section next to it. OK on an icon opens its section (only OK: moving the focus
+ * over the icons changes nothing, so a lost focus can never switch the section by itself).
  */
 class MainActivity : ComponentActivity() {
 
@@ -134,11 +133,11 @@ private fun NavRail(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         RailIcon(Icons.AutoMirrored.Filled.List, R.string.nav_playlists, section == MainActivity.Section.PLAYLISTS,
-            onFocus = { onSection(MainActivity.Section.PLAYLISTS) })
+            onClick = { onSection(MainActivity.Section.PLAYLISTS) })
         RailIcon(Icons.Filled.Search, R.string.nav_search, section == MainActivity.Section.SEARCH,
-            onFocus = { onSection(MainActivity.Section.SEARCH) })
+            onClick = { onSection(MainActivity.Section.SEARCH) })
         RailIcon(Icons.Filled.Add, R.string.nav_add, section == MainActivity.Section.ADD,
-            onFocus = { onSection(MainActivity.Section.ADD) })
+            onClick = { onSection(MainActivity.Section.ADD) })
         Spacer(Modifier.weight(1f))
         RailIcon(Icons.Filled.Settings, R.string.home_settings, selected = false, onClick = onSettings)
     }
@@ -149,8 +148,7 @@ private fun RailIcon(
     icon: ImageVector,
     label: Int,
     selected: Boolean,
-    onFocus: () -> Unit = {},
-    onClick: () -> Unit = onFocus,
+    onClick: () -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -163,7 +161,7 @@ private fun RailIcon(
     ) {
         IconButton(
             onClick = onClick,
-            modifier = Modifier.size(52.dp).onFocusChanged { if (it.isFocused) onFocus() },
+            modifier = Modifier.size(52.dp),
             colors = IconButtonDefaults.colors(
                 contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             ),

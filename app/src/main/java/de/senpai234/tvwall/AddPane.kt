@@ -13,9 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +38,7 @@ fun AddPane(app: TvWallApp) {
     val portal by app.portal.collectAsState()
     val downloads by app.downloader.states.collectAsState()
     var url by rememberSaveable { mutableStateOf("") }
+    val urlFocus = remember { FocusRequester() }
 
     fun start() {
         if (url.isBlank()) return
@@ -56,9 +60,9 @@ fun AddPane(app: TvWallApp) {
                     onSubmit = ::start,
                     keyboardType = KeyboardType.Uri,
                     imeAction = ImeAction.Go,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).focusRequester(urlFocus),
                 )
-                Button(onClick = ::start, enabled = url.isNotBlank()) { OneLine(stringResource(R.string.add_url_go)) }
+                Button(onClick = ::start) { OneLine(stringResource(R.string.add_url_go)) }
             }
             Hint(stringResource(R.string.add_url_phone))
 
@@ -67,7 +71,11 @@ fun AddPane(app: TvWallApp) {
                 Row {
                     Text(stringResource(R.string.add_downloads), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     if (downloads.values.any { it !is Downloader.State.Running }) {
-                        OutlinedButton(onClick = app.downloader::clearFinished) { OneLine(stringResource(R.string.add_clear)) }
+                        OutlinedButton(onClick = {
+                            app.downloader.clearFinished()
+                            // The button may disappear with the list: keep the focus on this screen.
+                            runCatching { urlFocus.requestFocus() }
+                        }) { OneLine(stringResource(R.string.add_clear)) }
                     }
                 }
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
