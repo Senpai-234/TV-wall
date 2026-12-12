@@ -52,6 +52,60 @@
     <string name="settings_warmth_desc">Färbt das Bild wärmer und mindert blaues Licht.</string>
     <string name="settings_strength">Stärke</string>
 
+    <string name="home_screensaver">Bildschirmschoner</string>
+
+    <string name="dream_label">TVWall</string>
+    <string name="ss_title">Bildschirmschoner</string>
+    <string name="ss_intro">Wenn du eine Weile nichts drückst, startet TVWall von selbst und zeigt deine Medien. Jede Taste auf der Fernbedienung beendet den Bildschirmschoner.</string>
+    <string name="ss_status_ours">✓ TVWall ist als Bildschirmschoner eingestellt</string>
+    <string name="ss_status_other">TVWall ist noch nicht als Bildschirmschoner eingestellt</string>
+    <string name="ss_status_unknown">Ob TVWall eingestellt ist, kann dieses Gerät nicht anzeigen</string>
+    <string name="ss_status_unknown_desc">Am einfachsten testen: Die Startzeit abwarten, ohne eine Taste zu drücken.</string>
+    <string name="ss_delay">Startet nach %1$s ohne Tastendruck.</string>
+    <string name="ss_delay_unknown">Startzeit unbekannt.</string>
+    <string name="ss_test">▶  Jetzt testen</string>
+    <string name="ss_test_desc">Zeigt sofort, wie der Bildschirmschoner aussieht. Zurück beendet den Test.</string>
+    <string name="ss_order">Reihenfolge</string>
+    <string name="ss_order_desc">Der Bildschirmschoner zeigt alle deine Medien, ohne Medien den Beispiel-Loop. Die übrigen Einstellungen gelten wie beim Abspielen.</string>
+    <string name="ss_order_shuffle">Zufällig</string>
+    <string name="ss_order_list">Der Reihe nach</string>
+    <string name="ss_setup">Einrichten</string>
+    <string name="ss_unlocked">Freischaltung aktiv: TVWall kann den Bildschirmschoner selbst einstellen.</string>
+    <string name="ss_activate">TVWall als Bildschirmschoner setzen</string>
+    <string name="ss_activate_again">✓ Ist gesetzt (nochmal setzen)</string>
+    <string name="ss_activate_done">TVWall ist jetzt der Bildschirmschoner.</string>
+    <string name="ss_start_after">Startet nach</string>
+    <string name="ss_restore">Vorherigen Bildschirmschoner wiederherstellen</string>
+    <string name="ss_restore_desc">Stellt den Bildschirmschoner zurück, der vor TVWall eingestellt war.</string>
+    <string name="ss_restore_done">Der vorherige Bildschirmschoner ist wieder eingestellt.</string>
+    <string name="ss_write_failed">Das System hat die Änderung abgelehnt. Wiederhole die Freischaltung unten.</string>
+    <string name="ss_system">Systemeinstellungen öffnen</string>
+    <string name="ss_system_desc">Dort unter „Bildschirmschoner“ TVWall auswählen und danach mit Zurück hierher kommen. Fehlt TVWall in der Liste, hilft die Freischaltung unten.</string>
+    <string name="ss_system_failed">Dieses Gerät hat kein Menü für Bildschirmschoner. Nutze die Freischaltung unten.</string>
+    <string name="ss_delay_where_fire">Ändern: Einstellungen › Display und Töne › Bildschirmschoner › Startzeit</string>
+    <string name="ss_delay_where_tv">Ändern in den Systemeinstellungen unter Bildschirmschoner oder Energie. Nach der Freischaltung auch hier.</string>
+    <string name="ss_guide">Einmalige Freischaltung (optional)</string>
+    <string name="ss_guide_fire">Fire TV hat kein Menü für fremde Bildschirmschoner. Mit zwei Befehlen vom PC darf TVWall sich selbst einstellen. Das dauert etwa 10 Minuten und ist nur einmal nötig. Ohne Freischaltung funktioniert alles andere ganz normal.</string>
+    <string name="ss_guide_tv">Nur nötig, wenn TVWall im Systemmenü fehlt. Mit zwei Befehlen vom PC darf TVWall sich selbst einstellen. Das ist nur einmal nötig.</string>
+    <string name="ss_step">Schritt %1$d: %2$s</string>
+    <string name="ss_step1">Entwickleroptionen freischalten</string>
+    <string name="ss_step1_fire">Am Fernseher: Einstellungen › Mein Fire TV › Info. Den obersten Eintrag mit dem Gerätenamen (z. B. „Fire TV Cube“) markieren und 7-mal OK drücken, bis „Du bist jetzt Entwickler“ erscheint.</string>
+    <string name="ss_step1_tv">Am Fernseher: Einstellungen › System › Info. „Android TV OS-Build“ markieren und 7-mal OK drücken, bis „Du bist jetzt Entwickler“ erscheint.</string>
+    <string name="ss_step2">ADB-Debugging einschalten</string>
+    <string name="ss_step2_fire">Einstellungen › Mein Fire TV › Entwickleroptionen › „ADB-Debugging“ auf AN stellen.</string>
+    <string name="ss_step2_tv">Einstellungen › System › Entwickleroptionen › „USB-Debugging“ einschalten. Manche Geräte brauchen zusätzlich „Netzwerk-Debugging“.</string>
+    <string name="ss_step3">Werkzeug auf den PC laden</string>
+    <string name="ss_step3_text">Am PC „SDK Platform-Tools“ herunterladen (developer.android.com/tools/releases/platform-tools) und die ZIP-Datei entpacken. Den Ordner „platform-tools“ öffnen, oben in die Adresszeile cmd eintippen und Enter drücken. Ein schwarzes Fenster öffnet sich.</string>
+    <string name="ss_step4">Mit dem Fernseher verbinden</string>
+    <string name="ss_step4_text">Im schwarzen Fenster eintippen und Enter drücken:\nadb connect %1$s\nAm Fernseher erscheint eine Frage zum Debugging: „Immer zulassen“ ankreuzen und OK drücken.</string>
+    <string name="ss_step5">TVWall freischalten</string>
+    <string name="ss_step5_text">Eintippen und Enter drücken:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\nKommt keine Meldung zurück, hat es geklappt.</string>
+    <string name="ss_step6">Fertig</string>
+    <string name="ss_step6_text">Diese Seite bemerkt die Freischaltung nach wenigen Sekunden. Dann oben „TVWall als Bildschirmschoner setzen“ wählen. ADB-Debugging darf danach wieder aus. Die Freischaltung bleibt bei Updates erhalten, nach einer Neuinstallation Schritt 4 und 5 wiederholen.</string>
+    <string name="ss_tip_portal">Tipp: Am PC stehen beide Befehle zum Kopieren im Upload-Portal unter „Bildschirmschoner einrichten“: %1$s</string>
+    <string name="ss_ip_unknown">IP-des-Fernsehers</string>
+    <string name="ss_ip_where">Die IP-Adresse steht unter Einstellungen › Netzwerk, sobald der Fernseher im WLAN ist.</string>
+
     <plurals name="duration_seconds">
         <item quantity="one">%1$d Sekunde</item>
         <item quantity="other">%1$d Sekunden</item>
@@ -59,5 +113,9 @@
     <plurals name="duration_minutes">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
     </plurals>
 </resources>

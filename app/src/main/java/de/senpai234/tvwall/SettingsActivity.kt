@@ -168,7 +168,7 @@ private fun SettingsScreen(s: Settings, update: ((Settings) -> Settings) -> Unit
 }
 
 /** A group: its on/off row, followed by the rows that depend on it. */
-private fun LazyListScope.group(
+internal fun LazyListScope.group(
     title: Int,
     description: Int,
     on: Boolean,
@@ -194,7 +194,7 @@ private fun LazyListScope.group(
 
 /** A value of a group: Left/Right step without wrapping, OK cycles around. */
 @Composable
-private fun StepRow(
+internal fun StepRow(
     title: String,
     enabled: Boolean,
     options: List<Int>,
@@ -219,7 +219,7 @@ private fun StepRow(
 }
 
 @Composable
-private fun SettingRow(
+internal fun SettingRow(
     title: String,
     description: String?,
     value: String,

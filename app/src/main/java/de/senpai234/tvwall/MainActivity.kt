@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
                     onPlaySample = { startActivity(PlayerActivity.playSample(this)) },
                     onToggleTheme = { app.settings.update { it.copy(darkMode = !it.darkMode) } },
                     onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+                    onScreensaver = { startActivity(Intent(this, ScreensaverActivity::class.java)) },
                 )
             }
         }
@@ -93,6 +94,7 @@ private fun HomeScreen(
     onPlaySample: () -> Unit,
     onToggleTheme: () -> Unit,
     onSettings: () -> Unit,
+    onScreensaver: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
     val hasItems = items.isNotEmpty()
@@ -113,6 +115,9 @@ private fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = onToggleTheme) {
                         OneLine(stringResource(if (darkMode) R.string.home_theme_to_light else R.string.home_theme_to_dark))
+                    }
+                    OutlinedButton(onClick = onScreensaver) {
+                        OneLine(stringResource(R.string.home_screensaver))
                     }
                     OutlinedButton(onClick = onSettings) {
                         OneLine("⚙  " + stringResource(R.string.home_settings))

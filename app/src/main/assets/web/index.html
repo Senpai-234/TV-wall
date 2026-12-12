@@ -30,6 +30,11 @@
   .actions { display: flex; gap: 6px; }
   .actions button { padding: 6px 10px; }
   #msg { min-height: 1.5em; margin-top: 10px; }
+  details { margin-top: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  ol li { margin: 8px 0; }
+  .cmd { display: flex; gap: 6px; margin: 6px 0; }
+  .cmd input { flex: 1; font: 14px ui-monospace, Consolas, monospace; color: var(--text); background: #0d1117; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -49,6 +54,24 @@
   <h2>Auf dem Fernseher <span class="muted" id="count"></span></h2>
   <ul id="list"></ul>
   <p class="muted" id="empty" hidden>Noch keine Medien.</p>
+
+  <!-- Same steps as on the TV's screensaver screen, here with copy buttons. -->
+  <details>
+    <summary>Bildschirmschoner einrichten (einmalig, optional)</summary>
+    <p class="muted">Nur nötig, wenn dein Fernseher kein Menü für fremde Bildschirmschoner hat, z. B. Fire TV.
+      Damit darf TVWall sich selbst als Bildschirmschoner einstellen.</p>
+    <ol>
+      <li>Am Fernseher die Entwickleroptionen freischalten und <b>ADB-Debugging</b> einschalten
+        (Fire TV: Einstellungen › Mein Fire TV › Info, 7-mal OK auf den Gerätenamen; dann Entwickleroptionen › ADB-Debugging).</li>
+      <li>Am PC die <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">SDK Platform-Tools</a>
+        herunterladen und entpacken. Im Ordner „platform-tools“ oben in die Adresszeile <b>cmd</b> tippen und Enter drücken.</li>
+      <li>Diesen Befehl einfügen und Enter drücken. Am Fernseher die Frage mit „Immer zulassen“ und OK bestätigen:
+        <div class="cmd"><input readonly id="cmdConnect"><button data-copy="cmdConnect">Kopieren</button></div></li>
+      <li>Dann diesen Befehl. Kommt keine Meldung, hat es geklappt:
+        <div class="cmd"><input readonly id="cmdGrant"><button data-copy="cmdGrant">Kopieren</button></div></li>
+      <li>Am Fernseher in TVWall › Bildschirmschoner auf „TVWall als Bildschirmschoner setzen“ drücken.</li>
+    </ol>
+  </details>
 </main>
 <script>
 "use strict";
@@ -56,6 +79,18 @@
 const H = { "X-TVWall": "1" };
 const $ = (id) => document.getElementById(id);
 let files = [];
+
+// Screensaver commands: the TV's address is the one this page was opened with.
+$("cmdConnect").value = "adb connect " + location.hostname;
+$("cmdGrant").value = "adb shell pm grant de.senpai234.tvwall android.permission.WRITE_SECURE_SETTINGS";
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
+  const input = $(b.dataset.copy);
+  input.select();
+  // navigator.clipboard needs HTTPS; the portal is plain HTTP, so use the old way.
+  const ok = document.execCommand("copy");
+  b.textContent = ok ? "Kopiert ✓" : "Markiert, Strg+C drücken";
+  setTimeout(() => { b.textContent = "Kopieren"; }, 2000);
+}));
 
 function size(b) {
   if (b >= 1e9) return (b / 1e9).toFixed(1).replace(".", ",") + " GB";

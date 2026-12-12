@@ -9,6 +9,10 @@ Grundgerüst: Startseite mit Fernbedienungs-Navigation und ein Vollbild-Player, 
 mitgelieferten Beispiel-Loop (10 s, 720p, H.264, stumm) nahtlos wiederholt.
 Medienbibliothek und Upload-Portal folgen.
 
+## Bildschirmschoner
+
+TVWall kann als Bildschirmschoner laufen. Einrichtung (auch Fire TV): [docs/screensaver.md](docs/screensaver.md).
+
 ## Bauen
 
 Voraussetzung: JDK 17 und Android SDK (Platform 36), z. B. über Android Studio.
