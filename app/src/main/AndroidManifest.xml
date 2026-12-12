@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- TV only: no touchscreen, leanback is optional so the APK also installs on Fire OS. -->
     <uses-feature
@@ -12,6 +13,11 @@
     <!-- Upload portal: local HTTP server and the TV's own network address. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Optional, only usable after a one-time `adb shell pm grant`: lets the app set itself
+         as screensaver on Fire OS, which has no menu for it. Never shown as a dialog. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:name=".TvWallApp"
@@ -48,5 +54,27 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+
+        <!-- Exported so the system's screensaver list can open it via the gear icon. -->
+        <activity
+            android:name=".ScreensaverActivity"
+            android:exported="true"
+            android:screenOrientation="landscape" />
+
+        <!-- Screensaver (DreamService), same playback as the player. -->
+        <service
+            android:name=".TvWallDream"
+            android:exported="true"
+            android:icon="@drawable/ic_tvwall"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/tvwall_dream" />
+        </service>
     </application>
 </manifest>

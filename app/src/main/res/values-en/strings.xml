@@ -51,6 +51,60 @@
     <string name="settings_warmth_desc">Tints the picture warmer and reduces blue light.</string>
     <string name="settings_strength">Strength</string>
 
+    <string name="home_screensaver">Screensaver</string>
+
+    <string name="dream_label">TVWall</string>
+    <string name="ss_title">Screensaver</string>
+    <string name="ss_intro">When you do not press anything for a while, TVWall starts by itself and shows your media. Any key on the remote ends the screensaver.</string>
+    <string name="ss_status_ours">✓ TVWall is set as the screensaver</string>
+    <string name="ss_status_other">TVWall is not set as the screensaver yet</string>
+    <string name="ss_status_unknown">This device does not tell whether TVWall is set</string>
+    <string name="ss_status_unknown_desc">Easiest test: wait for the start time without pressing a key.</string>
+    <string name="ss_delay">Starts after %1$s without a key press.</string>
+    <string name="ss_delay_unknown">Start time unknown.</string>
+    <string name="ss_test">▶  Test now</string>
+    <string name="ss_test_desc">Shows right away what the screensaver looks like. Back ends the test.</string>
+    <string name="ss_order">Order</string>
+    <string name="ss_order_desc">The screensaver shows all your media, the sample loop if there is none. All other settings apply as in playback.</string>
+    <string name="ss_order_shuffle">Shuffle</string>
+    <string name="ss_order_list">In order</string>
+    <string name="ss_setup">Set up</string>
+    <string name="ss_unlocked">Unlocked: TVWall can set the screensaver itself.</string>
+    <string name="ss_activate">Set TVWall as screensaver</string>
+    <string name="ss_activate_again">✓ Is set (set again)</string>
+    <string name="ss_activate_done">TVWall is now the screensaver.</string>
+    <string name="ss_start_after">Starts after</string>
+    <string name="ss_restore">Restore previous screensaver</string>
+    <string name="ss_restore_desc">Sets back the screensaver that was used before TVWall.</string>
+    <string name="ss_restore_done">The previous screensaver is set again.</string>
+    <string name="ss_write_failed">The system refused the change. Repeat the unlock below.</string>
+    <string name="ss_system">Open system settings</string>
+    <string name="ss_system_desc">Pick TVWall under “Screensaver” there, then come back with Back. If TVWall is missing in the list, use the unlock below.</string>
+    <string name="ss_system_failed">This device has no screensaver menu. Use the unlock below.</string>
+    <string name="ss_delay_where_fire">Change: Settings › Display &amp; Sounds › Screensaver › Start Time</string>
+    <string name="ss_delay_where_tv">Change it in the system settings under Screensaver or Energy. After the unlock also here.</string>
+    <string name="ss_guide">One-time unlock (optional)</string>
+    <string name="ss_guide_fire">Fire TV has no menu for third-party screensavers. With two commands from a PC TVWall may set itself. This takes about 10 minutes and is needed only once. Everything else works without it.</string>
+    <string name="ss_guide_tv">Only needed if TVWall is missing in the system menu. With two commands from a PC TVWall may set itself. Needed only once.</string>
+    <string name="ss_step">Step %1$d: %2$s</string>
+    <string name="ss_step1">Unlock developer options</string>
+    <string name="ss_step1_fire">On the TV: Settings › My Fire TV › About. Highlight the top entry with the device name (e.g. “Fire TV Cube”) and press OK 7 times until “You are now a developer” appears.</string>
+    <string name="ss_step1_tv">On the TV: Settings › System › About. Highlight “Android TV OS build” and press OK 7 times until “You are now a developer” appears.</string>
+    <string name="ss_step2">Turn on ADB debugging</string>
+    <string name="ss_step2_fire">Settings › My Fire TV › Developer Options › set “ADB debugging” to ON.</string>
+    <string name="ss_step2_tv">Settings › System › Developer options › turn on “USB debugging”. Some devices also need “Network debugging”.</string>
+    <string name="ss_step3">Get the tool on your PC</string>
+    <string name="ss_step3_text">On the PC download “SDK Platform-Tools” (developer.android.com/tools/releases/platform-tools) and unzip it. Open the “platform-tools” folder, type cmd into the address bar at the top and press Enter. A black window opens.</string>
+    <string name="ss_step4">Connect to the TV</string>
+    <string name="ss_step4_text">Type into the black window and press Enter:\nadb connect %1$s\nThe TV asks about debugging: tick “Always allow” and press OK.</string>
+    <string name="ss_step5">Unlock TVWall</string>
+    <string name="ss_step5_text">Type and press Enter:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\nIf nothing is printed, it worked.</string>
+    <string name="ss_step6">Done</string>
+    <string name="ss_step6_text">This page notices the unlock within a few seconds. Then choose “Set TVWall as screensaver” above. ADB debugging may be turned off again. The unlock survives updates; after a reinstall repeat steps 4 and 5.</string>
+    <string name="ss_tip_portal">Tip: on the PC both commands are ready to copy in the upload portal under “Bildschirmschoner einrichten”: %1$s</string>
+    <string name="ss_ip_unknown">TV-IP-address</string>
+    <string name="ss_ip_where">The IP address is shown under Settings › Network once the TV is on Wi-Fi.</string>
+
     <plurals name="duration_seconds">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
@@ -58,5 +112,9 @@
     <plurals name="duration_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
     </plurals>
 </resources>

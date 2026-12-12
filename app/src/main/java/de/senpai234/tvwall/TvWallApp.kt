@@ -14,7 +14,8 @@ import java.io.IOException
 import java.net.Inet4Address
 
 /**
- * Holds the media library and runs the upload server while any of our screens is visible.
+ * Holds the media library and runs the upload server while any of our screens or the
+ * screensaver is visible.
  * Fire OS may kill the app in standby; then the server simply starts again with the next screen.
  */
 class TvWallApp : Application() {
@@ -37,7 +38,7 @@ class TvWallApp : Application() {
 
     @Volatile private var server: UploadServer? = null
     @Volatile private var ip: String? = null
-    private var startedActivities = 0
+    private var visibleScreens = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -45,18 +46,24 @@ class TvWallApp : Application() {
         settings = SettingsStore(this)
         watchNetwork()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityStarted(activity: Activity) {
-                if (startedActivities++ == 0) startServer()
-            }
-            override fun onActivityStopped(activity: Activity) {
-                if (--startedActivities == 0) stopServer()
-            }
+            override fun onActivityStarted(activity: Activity) = screenShown()
+            override fun onActivityStopped(activity: Activity) = screenHidden()
             override fun onActivityCreated(activity: Activity, state: Bundle?) {}
             override fun onActivityResumed(activity: Activity) {}
             override fun onActivityPaused(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })
+    }
+
+    /** Called by every screen when it becomes visible; the first one starts the server. */
+    fun screenShown() {
+        if (visibleScreens++ == 0) startServer()
+    }
+
+    /** Counterpart of [screenShown]; the last screen to go stops the server. */
+    fun screenHidden() {
+        if (--visibleScreens == 0) stopServer()
     }
 
     private fun startServer() {

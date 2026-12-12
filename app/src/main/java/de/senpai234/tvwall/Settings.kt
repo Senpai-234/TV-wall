@@ -25,6 +25,8 @@ data class Settings(
     val dimPercent: Int = 30,
     val warm: Boolean = false,
     val warmthPercent: Int = 50,
+    /** Screensaver plays the library in random order (off: in library order). */
+    val dreamShuffle: Boolean = true,
 ) {
     companion object {
         // The values each setting can take; the settings screen steps through them.
@@ -60,6 +62,7 @@ class SettingsStore(context: Context) {
             .putInt(DIM, s.dimPercent)
             .putBoolean(WARM_ON, s.warm)
             .putInt(WARMTH, s.warmthPercent)
+            .putBoolean(DREAM_SHUFFLE, s.dreamShuffle)
             .apply()
         _values.value = s
     }
@@ -83,6 +86,7 @@ class SettingsStore(context: Context) {
             dimPercent = if (dim > 0) dim else d.dimPercent,
             warm = prefs.getBoolean(WARM_ON, warmth > 0 && prefs.contains(WARMTH)),
             warmthPercent = if (warmth > 0) warmth else d.warmthPercent,
+            dreamShuffle = prefs.getBoolean(DREAM_SHUFFLE, d.dreamShuffle),
         )
     }
 
@@ -99,5 +103,6 @@ class SettingsStore(context: Context) {
         const val DIM = "dim_percent"
         const val WARM_ON = "warm"
         const val WARMTH = "warmth_percent"
+        const val DREAM_SHUFFLE = "dream_shuffle"
     }
 }
